@@ -21,7 +21,6 @@ services:
     image: traefik:v3.6
     container_name: traefik
     restart: unless-stopped
-    env_file: .env
     command:
       - --api.dashboard=true
       - --providers.docker=true
@@ -50,8 +49,7 @@ services:
       - traefik.http.routers.dashboard.rule=Host(`traefik.${DOMAIN}`)
       - traefik.http.routers.dashboard.entrypoints=websecure
       - traefik.http.routers.dashboard.service=api@internal
-      - traefik.http.routers.dashboard.middlewares=dashboard-auth
-      - traefik.http.middlewares.dashboard-auth.basicauth.users=${DASHBOARD_USERS}
+      - traefik.http.routers.dashboard.middlewares=authentik@docker
 
   whoami:
     image: traefik/whoami:v1.10.3
@@ -62,6 +60,7 @@ services:
       - traefik.enable=true
       - traefik.http.routers.whoami.rule=Host(`whoami.${DOMAIN}`)
       - traefik.http.routers.whoami.entrypoints=websecure
+      - traefik.http.routers.whoami.middlewares=authentik@docker
 
   info:
     image: nginx:1.27-alpine
@@ -74,3 +73,4 @@ services:
       - traefik.enable=true
       - traefik.http.routers.info.rule=Host(`info.${DOMAIN}`)
       - traefik.http.routers.info.entrypoints=websecure
+      - traefik.http.routers.info.middlewares=authentik@docker

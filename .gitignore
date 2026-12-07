@@ -7,3 +7,6 @@ volumes/
 *.key
 *.pem
 backup/repo/
+auth/media/
+auth/certs/
+auth/custom-templates/
