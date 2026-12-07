@@ -1,3 +1,4 @@
+proxy/letsencrypt
 .env
 *.env
 !.env.example
