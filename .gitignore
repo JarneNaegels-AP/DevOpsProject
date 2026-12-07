@@ -1,0 +1,8 @@
+.env
+*.env
+!.env.example
+data/
+volumes/
+*.key
+*.pem
+backup/repo/
