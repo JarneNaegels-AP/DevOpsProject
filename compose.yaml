@@ -11,6 +11,9 @@ networks:
 volumes:
   nextcloud_data:
   nextcloud_db:
+  jellyfin_config:
+  jellyfin_cache:
+  uptime_kuma_data:
 
 services:
   socket-proxy:
@@ -113,17 +116,7 @@ services:
       - traefik.http.middlewares.nextcloud-dav.redirectregex.permanent=true
       - traefik.http.middlewares.nextcloud-dav.redirectregex.regex=^https://(.*)/.well-known/(?:card|cal)dav
       - traefik.http.middlewares.nextcloud-dav.redirectregex.replacement=https://$${1}/remote.php/dav
-
-  whoami:
-    image: traefik/whoami:v1.10.3
-    container_name: whoami
-    restart: unless-stopped
-    networks: [proxy]
-    labels:
-      - traefik.enable=true
-      - traefik.http.routers.whoami.rule=Host(`whoami.${DOMAIN}`)
-      - traefik.http.routers.whoami.entrypoints=websecure
-      - traefik.http.routers.whoami.middlewares=authentik@docker
+      - traefik.http.routers.nextcloud.middlewares=authentik@docker,nextcloud-dav
 
   info:
     image: nginx:1.27-alpine
@@ -137,3 +130,31 @@ services:
       - traefik.http.routers.info.rule=Host(`info.${DOMAIN}`)
       - traefik.http.routers.info.entrypoints=websecure
       - traefik.http.routers.info.middlewares=authentik@docker
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    volumes:
+      - jellyfin_config:/config
+      - jellyfin_cache:/cache
+      - ./media:/media:ro
+    networks: [proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.jellyfin.rule=Host(`films.${DOMAIN}`)
+      - traefik.http.routers.jellyfin.entrypoints=websecure
+      - traefik.http.routers.jellyfin.middlewares=authentik@docker
+      - traefik.http.services.jellyfin.loadbalancer.server.port=8096
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: uptime-kuma
+    restart: unless-stopped
+    volumes:
+      - uptime_kuma_data:/app/data
+    networks: [proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.status.rule=Host(`status.${DOMAIN}`)
+      - traefik.http.routers.status.entrypoints=websecure
+      - traefik.http.routers.status.middlewares=authentik@docker
+      - traefik.http.services.status.loadbalancer.server.port=3001
