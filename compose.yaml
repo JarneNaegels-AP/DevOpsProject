@@ -2,7 +2,7 @@ name: devopsproject
 
 networks:
   proxy:
-    name: proxy
+    external: true
   socket:
     internal: true
   nextcloud-backend:
@@ -112,7 +112,6 @@ services:
       - traefik.enable=true
       - traefik.http.routers.nextcloud.rule=Host(`cloud.${DOMAIN}`)
       - traefik.http.routers.nextcloud.entrypoints=websecure
-      - traefik.http.routers.nextcloud.middlewares=nextcloud-dav
       - traefik.http.middlewares.nextcloud-dav.redirectregex.permanent=true
       - traefik.http.middlewares.nextcloud-dav.redirectregex.regex=^https://(.*)/.well-known/(?:card|cal)dav
       - traefik.http.middlewares.nextcloud-dav.redirectregex.replacement=https://$${1}/remote.php/dav
@@ -131,7 +130,7 @@ services:
       - traefik.http.routers.info.entrypoints=websecure
       - traefik.http.routers.info.middlewares=authentik@docker
   jellyfin:
-    image: jellyfin/jellyfin:latest
+    image: jellyfin/jellyfin:10.10.3
     container_name: jellyfin
     restart: unless-stopped
     volumes:
