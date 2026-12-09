@@ -2,10 +2,12 @@ name: devopsproject
 
 networks:
   proxy:
-    external: true
+    name: proxy
   socket:
     internal: true
   nextcloud-backend:
+    internal: true
+  kosten-backend:
     internal: true
 
 volumes:
@@ -14,6 +16,7 @@ volumes:
   jellyfin_config:
   jellyfin_cache:
   uptime_kuma_data:
+  kosten_db:
 
 services:
   socket-proxy:
@@ -157,3 +160,47 @@ services:
       - traefik.http.routers.status.entrypoints=websecure
       - traefik.http.routers.status.middlewares=authentik@docker
       - traefik.http.services.status.loadbalancer.server.port=3001
+  kosten-db:
+    image: postgres:17-alpine
+    container_name: kosten-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kosten
+      POSTGRES_USER: kosten
+      POSTGRES_PASSWORD: ${KOSTEN_DB_PASSWORD}
+    volumes:
+      - kosten_db:/var/lib/postgresql/data
+    networks: [kosten-backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kosten -d kosten"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  kostenverdeler:
+    build: ./apps/kostenverdeler
+    image: devopsproject/kostenverdeler:0.1.0
+    container_name: kostenverdeler
+    restart: unless-stopped
+    depends_on:
+      kosten-db:
+        condition: service_healthy
+    environment:
+      DB_HOST: kosten-db
+      DB_NAME: kosten
+      DB_USER: kosten
+      DB_PASSWORD: ${KOSTEN_DB_PASSWORD}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    networks: [proxy, kosten-backend]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.kosten.rule=Host(`kosten.${DOMAIN}`)
+      - traefik.http.routers.kosten.entrypoints=websecure
+      - traefik.http.routers.kosten.middlewares=authentik@docker
+      - traefik.http.services.kosten.loadbalancer.server.port=8000
+
