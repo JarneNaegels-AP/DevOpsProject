@@ -203,3 +203,71 @@ input:focus-visible, select:focus-visible, button:focus-visible, .chip input:foc
 /* Betalingen */
 .payments { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; font-size: .9rem; }
 .payments li { display: flex; justify-content: space-between; gap: 1rem; }
+
+/* Groepen */
+.topbar h1 a { color: inherit; text-decoration: none; }
+.back { display: inline-block; margin-top: 1.25rem; color: var(--muted); text-decoration: none; font-size: .9rem; }
+.back:hover { color: var(--text); }
+.page-title { margin: .5rem 0 0; font-size: 1.5rem; letter-spacing: -.01em; }
+
+.group-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.group-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: inherit;
+  text-decoration: none;
+}
+.group-list a:hover { border-color: var(--primary); }
+.group-name { font-weight: 600; }
+
+.members { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.members li { display: flex; align-items: center; gap: .4rem; }
+.card form + form { margin-top: .75rem; }
+
+/* Uitnodigingen */
+.invite-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.invite-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .75rem .9rem;
+  border: 1px dashed var(--primary);
+  border-radius: 10px;
+}
+.actions { display: flex; align-items: center; gap: .75rem; }
+.card .actions form + form { margin-top: 0; }
+.btn.small { padding: .4rem .8rem; font-size: .9rem; }
+
+.subhead { font-size: .85rem; color: var(--muted); margin: 1rem 0 .4rem; }
+.invites { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .4rem; }
+.invites li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: .9rem; }
+.invites li form { margin: 0; }
+
+/* Autocomplete bij uitnodigen */
+.suggestions {
+  list-style: none;
+  margin: -.4rem 0 0;
+  padding: .25rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.suggestions[hidden] { display: none; }
+.suggestions li { padding: .45rem .65rem; border-radius: 8px; cursor: pointer; }
+.suggestions li:hover,
+.suggestions li.active { background: var(--primary); color: var(--on-primary); }
+
+.invite-status { font-size: .85rem; min-height: 1.2em; margin: 0; color: var(--muted); }
+.invite-status.ok { color: var(--pos); }
+.invite-status.bad { color: var(--neg); }
+
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn:disabled:hover { background: var(--primary); }

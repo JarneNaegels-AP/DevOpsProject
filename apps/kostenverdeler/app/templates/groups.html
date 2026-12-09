@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid">
+  <div class="col">
+    {% if invites %}
+    <section class="card">
+      <h2>Uitnodigingen</h2>
+      <ul class="invite-list">
+        {% for i in invites %}
+        <li>
+          <div>
+            <strong>{{ i.name }}</strong>
+            <div class="meta">uitgenodigd door {{ i.invited_by }}</div>
+          </div>
+          <div class="actions">
+            <form method="post" action="/invites/{{ i.id }}/accept">
+              <button class="btn small" type="submit">Accepteren</button>
+            </form>
+            <form method="post" action="/invites/{{ i.id }}/decline">
+              <button class="btn-link" type="submit">Weigeren</button>
+            </form>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    <section class="card">
+      <h2>Jouw groepen</h2>
+      <ul class="group-list">
+        {% for g in groups %}
+        <li>
+          <a href="/groups/{{ g.id }}">
+            <span>
+              <span class="group-name">{{ g.name }}</span><br>
+              <span class="meta">{{ g.member_count }} leden &middot; gemaakt door {{ g.created_by }}</span>
+            </span>
+            <span class="arrow">&rarr;</span>
+          </a>
+        </li>
+        {% else %}
+        <li class="empty">Je zit nog in geen enkele groep. Maak er een aan of wacht op een uitnodiging.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card">
+      <h2>Nieuwe groep</h2>
+      <form class="form" method="post" action="/groups">
+        <label class="field">
+          <span>Naam</span>
+          <input name="name" required maxlength="80" placeholder="Bijv. Weekend Ardennen">
+        </label>
+        <button class="btn" type="submit">Groep aanmaken</button>
+      </form>
+      <p class="hint">Leden nodig je daarna uit op de pagina van de groep.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

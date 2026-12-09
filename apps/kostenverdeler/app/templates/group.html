@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}{{ group.name }} &middot; Kostenverdeler{% endblock %}
+{% block content %}
+<a class="back" href="/">&larr; Alle groepen</a>
+<h2 class="page-title">{{ group.name }}</h2>
+
+<div class="grid">
+  <div class="col">
+    <section class="card">
+      <h2>Saldo</h2>
+      <ul class="balances">
+        {% for m, b in balances.items() %}
+        <li>
+          <span class="avatar">{{ m[0]|upper }}</span>
+          <span class="name">{{ m }}{% if m == user %} <small>(jij)</small>{% endif %}</span>
+          <span class="pill {{ 'pos' if b > 0 else 'neg' if b < 0 else 'zero' }}">
+            {% if b > 0 %}krijgt {{ b|euro }}{% elif b < 0 %}betaalt {{ (-b)|euro }}{% else %}in orde{% endif %}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    {% if suggestions %}
+    <section class="card">
+      <h2>Voorstel om af te rekenen</h2>
+      <ul class="settle">
+        {% for frm, to, amt in suggestions %}
+        <li>
+          <span>{{ frm }} <span class="arrow">&rarr;</span> {{ to }}</span>
+          <span class="amount">{{ amt|euro }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="hint">Zo reken je af met zo weinig mogelijk betalingen.</p>
+    </section>
+    {% endif %}
+
+    <section class="card">
+      <h2>Uitgaven</h2>
+      <ul class="expenses">
+        {% for e in expenses %}
+        <li>
+          <div class="expense-main">
+            <strong>{{ e.description }}</strong>
+            <span class="amount">{{ e.amount_cents|euro }}</span>
+          </div>
+          <div class="meta">
+            betaald door {{ e.paid_by }} &middot; verdeeld over {{ e.participants }} &middot; toegevoegd door {{ e.added_by }}
+          </div>
+          {% if e.added_by == user %}
+          <form method="post" action="/groups/{{ group.id }}/expenses/{{ e.id }}/delete">
+            <button class="btn-link" type="submit">Verwijderen</button>
+          </form>
+          {% endif %}
+        </li>
+        {% else %}
+        <li class="empty">Nog geen uitgaven.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card">
+      <h2>Uitgave toevoegen</h2>
+      <form class="form" method="post" action="/groups/{{ group.id }}/expenses">
+        <label class="field">
+          <span>Omschrijving</span>
+          <input name="description" required maxlength="200" placeholder="Bijv. boodschappen">
+        </label>
+        <div class="row">
+          <label class="field">
+            <span>Bedrag</span>
+            <input name="amount" required inputmode="decimal" placeholder="12,50">
+          </label>
+          <label class="field">
+            <span>Betaald door</span>
+            <select name="paid_by">
+              {% for m in members %}
+              <option value="{{ m }}" {% if m == user %}selected{% endif %}>{{ m }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <fieldset class="field">
+          <legend>Verdelen over</legend>
+          <div class="chips">
+            {% for m in members %}
+            <label class="chip">
+              <input type="checkbox" name="participants" value="{{ m }}" checked>
+              <span>{{ m }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <button class="btn" type="submit">Toevoegen</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Betaling registreren</h2>
+      <form class="form" method="post" action="/groups/{{ group.id }}/payments">
+        <div class="row">
+          <label class="field">
+            <span>Ik betaalde aan</span>
+            <select name="to_user">
+              {% for m in members if m != user %}
+              <option value="{{ m }}">{{ m }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="field">
+            <span>Bedrag</span>
+            <input name="amount" required inputmode="decimal" placeholder="12,50">
+          </label>
+        </div>
+        <button class="btn" type="submit">Registreren</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Leden</h2>
+      <ul class="members">
+        {% for m in members %}
+        <li><span class="avatar">{{ m[0]|upper }}</span>{{ m }}</li>
+        {% endfor %}
+      </ul>
+
+      {% if invitable %}
+      <form class="form" id="invite-form" method="post"
+            action="/groups/{{ group.id }}/invites"
+            data-names='{{ invitable|tojson }}' autocomplete="off">
+        <label class="field">
+          <span>Iemand uitnodigen</span>
+          <input id="invite-input" name="username" required maxlength="64"
+                 placeholder="Typ een naam..." autocomplete="off"
+                 role="combobox" aria-expanded="false" aria-controls="invite-suggestions">
+        </label>
+        <ul id="invite-suggestions" class="suggestions" role="listbox" hidden></ul>
+        <p id="invite-status" class="invite-status" aria-live="polite"></p>
+        <button id="invite-button" class="btn" type="submit" disabled>Uitnodiging sturen</button>
+      </form>
+      <script src="/static/invite.js" defer></script>
+      {% else %}
+      <p class="hint">Er is niemand meer om uit te nodigen. Vraag je vrienden om eenmaal in te loggen op de kostenverdeler, daarna verschijnen ze hier.</p>
+      {% endif %}
+
+      {% if invites %}
+      <h3 class="subhead">Openstaande uitnodigingen</h3>
+      <ul class="invites">
+        {% for i in invites %}
+        <li>
+          <span>{{ i.invitee }} <small class="meta">(door {{ i.invited_by }})</small></span>
+          {% if i.invited_by == user or group.created_by == user %}
+          <form method="post" action="/groups/{{ group.id }}/invites/{{ i.id }}/cancel">
+            <button class="btn-link" type="submit">Intrekken</button>
+          </form>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      {% if group.created_by == user %}
+      <form method="post" action="/groups/{{ group.id }}/delete"
+            onsubmit="return confirm('Deze groep met alle uitgaven en betalingen verwijderen?')">
+        <button class="btn-link" type="submit">Groep verwijderen</button>
+      </form>
+      {% endif %}
+    </section>
+
+    {% if payments %}
+    <section class="card">
+      <h2>Laatste betalingen</h2>
+      <ul class="payments">
+        {% for p in payments %}
+        <li>
+          <span>{{ p.from_user }} <span class="arrow">&rarr;</span> {{ p.to_user }}</span>
+          <span class="amount">{{ p.amount_cents|euro }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
