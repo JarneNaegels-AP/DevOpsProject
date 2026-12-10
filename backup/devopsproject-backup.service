@@ -1,0 +1,10 @@
+[Unit]
+Description=DevOpsProject backup (databases + volumes naar restic)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/home/azureuser/DevOpsProject/backup/backup.sh
+Nice=10
+IOSchedulingClass=idle
