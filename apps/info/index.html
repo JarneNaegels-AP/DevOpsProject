@@ -1,965 +1,669 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="nl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>DevOpsProject: documentatie</title>
+  <style>
+    :root {
+      --paper: #f3f5f8;
+      --surface: #ffffff;
+      --ink: #17212e;
+      --muted: #566474;
+      --line: #d5dce5;
+      --line-strong: #9fb0c3;
+      --blue: #1d56b8;
+      --blue-tint: #e3ecfa;
+      --blue-wash: #eef3fb;
+      --on-blue: #ffffff;
+      --amber: #a35a00;
+      --amber-tint: #fdf0d8;
+      --teal: #0b7a6e;
+      --teal-tint: #dff3ef;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
 
-    <title>DevOps Project - Documentatie</title>
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #0f151d;
+        --surface: #17202b;
+        --ink: #e6ebf2;
+        --muted: #9aa7b6;
+        --line: #2a3644;
+        --line-strong: #4a5b6f;
+        --blue: #7fb0ff;
+        --blue-tint: #172a47;
+        --blue-wash: #131f33;
+        --on-blue: #0a1322;
+        --amber: #f0b35a;
+        --amber-tint: #3a2a10;
+        --teal: #5fd1c1;
+        --teal-tint: #0f2f2b;
+      }
+    }
 
-    <style>
-        :root {
-            --background: #f4f6f9;
-            --surface: #ffffff;
-            --primary: #2457a7;
-            --primary-dark: #193d78;
-            --text: #263238;
-            --muted: #64748b;
-            --border: #dce3ec;
-            --code: #eef2f7;
-        }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-        * {
-            box-sizing: border-box;
-        }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1rem;
+      line-height: 1.6;
+    }
 
-        html {
-            scroll-behavior: smooth;
-        }
+    a { color: var(--blue); text-underline-offset: .18em; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 3px; }
 
-        body {
-            margin: 0;
-            font-family: Arial, Helvetica, sans-serif;
-            background: var(--background);
-            color: var(--text);
-            line-height: 1.7;
-        }
+    .wrap { max-width: 66rem; margin: 0 auto; padding: 0 1.25rem; }
 
-        header {
-            background: var(--primary-dark);
-            color: white;
-            padding: 45px 20px;
-            text-align: center;
-        }
+    /* Kop */
+    .top { padding: 3rem 0 2rem; }
+    .site-title {
+      font-family: var(--serif);
+      font-size: clamp(2.5rem, 7vw, 4.25rem);
+      line-height: 1.05;
+      letter-spacing: -.02em;
+      font-weight: 700;
+      margin: 0 0 1rem;
+    }
+    .lead { font-size: 1.2rem; max-width: 42rem; margin: 0 0 1.5rem; }
+    .jump { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; padding: 0; margin: 0; list-style: none; font-size: .95rem; }
 
-        header h1 {
-            margin: 0 0 10px;
-            font-size: 2.2rem;
-        }
+    /* Hoofdkoppen uit de template */
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(1.9rem, 4.5vw, 2.6rem);
+      line-height: 1.1;
+      letter-spacing: -.015em;
+      margin: 0 0 1.5rem;
+    }
+    .part { padding: 3rem 0 1rem; border-top: 2px solid var(--ink); }
 
-        header p {
-            margin: 0;
-            color: #dce8fa;
-        }
+    /* Een dienst */
+    .service-doc {
+      display: grid;
+      grid-template-columns: 12rem minmax(0, 1fr);
+      gap: 1rem 3rem;
+      padding: 2rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .part > h1 + .service-doc { border-top: 0; padding-top: .5rem; }
+    .who h2 { font-family: var(--serif); font-size: 1.4rem; line-height: 1.2; margin: 0 0 .25rem; }
+    .who { align-self: start; position: sticky; top: 1rem; }
+    .host { display: block; font-family: var(--mono); font-size: .82rem; overflow-wrap: anywhere; }
 
-        nav {
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-            padding: 14px 20px;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
+    .content h3 {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      margin: 1.5rem 0 .4rem;
+    }
+    .content h3:first-child { margin-top: 0; }
+    .content p { max-width: 44rem; margin: 0 0 .75rem; }
+    .content ul { max-width: 44rem; margin: 0 0 .75rem; padding-left: 1.2rem; }
+    .content li { margin: 0 0 .45rem; }
+    .content li.note-inline {
+      list-style: none;
+      margin: .9rem 0 0 -1.2rem;
+      padding: .6rem .9rem;
+      background: var(--amber-tint);
+      border-left: 4px solid var(--amber);
+      border-radius: 0 6px 6px 0;
+    }
 
-        nav .nav-content {
-            max-width: 1050px;
-            margin: auto;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 18px;
-        }
+    code {
+      font-family: var(--mono);
+      font-size: .88em;
+      background: var(--blue-wash);
+      padding: .08em .35em;
+      border-radius: 4px;
+      overflow-wrap: anywhere;
+    }
+    pre {
+      font-family: var(--mono);
+      font-size: .85rem;
+      line-height: 1.5;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: .8rem 1rem;
+      overflow-x: auto;
+      margin: .75rem 0;
+      max-width: 46rem;
+    }
+    pre code { background: none; padding: 0; }
 
-        nav a {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: bold;
-            font-size: 0.95rem;
-        }
+    /* Deployment */
+    .dep h2 { font-family: var(--serif); font-size: 1.35rem; line-height: 1.2; margin: 2.25rem 0 .6rem; }
+    .dep p, .dep ol, .dep ul { max-width: 46rem; }
+    .dep ol, .dep ul { padding-left: 1.4rem; margin: 0 0 .75rem; }
+    .dep li { margin: 0 0 .5rem; padding-left: .2rem; }
 
-        nav a:hover {
-            text-decoration: underline;
-        }
+    .table-wrap { overflow-x: auto; max-width: 48rem; }
+    table { border-collapse: collapse; width: 100%; min-width: 30rem; }
+    th, td { text-align: left; vertical-align: top; padding: .6rem .9rem .6rem 0; border-bottom: 1px solid var(--line); }
+    td:first-child { font-weight: 600; width: 28%; }
 
-        main {
-            max-width: 1050px;
-            margin: 35px auto;
-            padding: 0 20px;
-        }
+    details { border-top: 1px solid var(--line); padding: .85rem 0; max-width: 46rem; }
+    details:last-of-type { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; font-weight: 600; }
+    details > :not(summary) { margin-top: .6rem; }
 
-        section {
-            background: var(--surface);
-            padding: 28px;
-            margin-bottom: 25px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-        }
+    /* Schema */
+    .diagram { margin: 1rem 0 0; }
+    .diagram-scroll {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: .75rem;
+    }
+    .diagram svg { display: block; width: 100%; min-width: 720px; height: auto; }
+    .diagram figcaption { color: var(--muted); font-size: .95rem; margin-top: .75rem; max-width: 46rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; list-style: none; padding: 0; margin: .75rem 0 0; font-size: .92rem; }
+    .legend li { display: flex; align-items: center; gap: .5rem; }
+    .swatch { width: 1.1rem; height: .8rem; border-radius: 3px; border: 2px solid; flex: none; }
+    .swatch.blue { background: var(--blue-tint); border-color: var(--blue); }
+    .swatch.amber { background: var(--amber-tint); border-color: var(--amber); }
+    .swatch.teal { background: var(--teal-tint); border-color: var(--teal); border-style: dashed; }
 
-        h2 {
-            color: var(--primary-dark);
-            border-bottom: 2px solid var(--border);
-            padding-bottom: 10px;
-            margin-top: 0;
-        }
+    .zone { fill: none; stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .zone-blue { stroke: var(--blue); fill: var(--blue-wash); }
+    .zone-teal { stroke: var(--teal); fill: none; }
+    .node { stroke-width: 1.5; }
+    .n-plain { fill: var(--surface); stroke: var(--line-strong); }
+    .n-blue { fill: var(--blue-tint); stroke: var(--blue); }
+    .n-solid { fill: var(--blue); stroke: var(--blue); }
+    .n-amber { fill: var(--amber-tint); stroke: var(--amber); }
+    .n-teal { fill: var(--teal-tint); stroke: var(--teal); }
+    .ln { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+    .head { fill: var(--muted); }
+    .t { fill: var(--ink); font-size: 14px; font-weight: 600; font-family: var(--sans); }
+    .t-inv { fill: var(--on-blue); }
+    .s { fill: var(--muted); font-size: 11.5px; font-family: var(--sans); }
+    .s-inv { fill: var(--on-blue); opacity: .9; }
+    .zl { font-size: 11.5px; font-family: var(--sans); font-weight: 600; }
+    .zl-blue { fill: var(--blue); }
+    .zl-teal { fill: var(--teal); }
+    .c { text-anchor: middle; }
+    .node-link { cursor: pointer; }
+    .node-link:hover .node, .node-link:focus-visible .node { stroke-width: 3; }
+    .node-link:focus-visible { outline: none; }
 
-        h3 {
-            color: var(--primary);
-            margin-top: 25px;
-            margin-bottom: 8px;
-        }
+    footer { border-top: 1px solid var(--line); margin-top: 2rem; padding: 2rem 0 3.5rem; color: var(--muted); font-size: .92rem; }
+    footer p { margin: 0; max-width: 46rem; }
 
-        p {
-            margin-top: 8px;
-        }
-
-        ul, ol {
-            padding-left: 25px;
-        }
-
-        li {
-            margin-bottom: 6px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 18px 0;
-        }
-
-        th, td {
-            border: 1px solid var(--border);
-            padding: 11px;
-            text-align: left;
-        }
-
-        th {
-            background: var(--code);
-        }
-
-        code {
-            background: var(--code);
-            padding: 2px 5px;
-            border-radius: 4px;
-            overflow-wrap: anywhere;
-        }
-
-        pre {
-            background: #172033;
-            color: #e6edf7;
-            padding: 18px;
-            border-radius: 8px;
-            overflow-x: auto;
-            line-height: 1.5;
-        }
-
-        pre code {
-            background: none;
-            padding: 0;
-            color: inherit;
-        }
-
-        a {
-            color: var(--primary);
-        }
-
-        .note {
-            background: #eef4fc;
-            border-left: 4px solid var(--primary);
-            padding: 14px 18px;
-            margin: 18px 0;
-        }
-
-        .muted {
-            color: var(--muted);
-        }
-
-        footer {
-            text-align: center;
-            color: var(--muted);
-            padding: 25px 20px;
-        }
-
-        @media (max-width: 650px) {
-            header h1 {
-                font-size: 1.7rem;
-            }
-
-            section {
-                padding: 20px;
-            }
-
-            table {
-                display: block;
-                overflow-x: auto;
-            }
-
-            nav .nav-content {
-                gap: 12px;
-            }
-        }
-    </style>
+    @media (max-width: 52rem) {
+      .service-doc { grid-template-columns: 1fr; gap: .5rem; padding: 1.75rem 0; }
+      .who { position: static; }
+    }
+  </style>
 </head>
-
 <body>
-
-<header>
-    <h1>DevOps Project</h1>
-    <p>Documentatie van mijn self-hosted serveromgeving</p>
-</header>
-
-<nav>
-    <div class="nav-content">
-        <a href="#diensten">Diensten</a>
-        <a href="#deployment">Deployment</a>
-        <a href="#netwerk">Netwerk</a>
-        <a href="#backup">Back-ups</a>
-        <a href="#structuur">Bestandsstructuur</a>
+  <header class="top">
+    <div class="wrap">
+      <p class="site-title">DevOpsProject</p>
+      <p class="lead">Hier lees je hoe mijn server in elkaar zit: welke diensten erop draaien, waarom ik ze gekozen heb en hoe je alles zelf kunt opzetten.</p>
+      <ul class="jump">
+        <li><a href="#traefik">Traefik</a></li>
+        <li><a href="#socket-proxy">Docker-socket-proxy</a></li>
+        <li><a href="#authentik">Authentik</a></li>
+        <li><a href="#nextcloud">Nextcloud</a></li>
+        <li><a href="#jellyfin">Jellyfin</a></li>
+        <li><a href="#kostenverdeler">Kostenverdeler</a></li>
+        <li><a href="#uptime-kuma">Uptime Kuma</a></li>
+        <li><a href="#backup">Back-up</a></li>
+        <li><a href="#infopagina">Infopagina</a></li>
+        <li><a href="#deployment"><strong>Deployment</strong></a></li>
+      </ul>
     </div>
-</nav>
-
-<main>
-
-    <!-- DIENSTEN -->
-
-    <section id="diensten">
-        <h2>Diensten</h2>
-
-        <p>
-            Mijn server bestaat uit verschillende diensten die samen een
-            self-hosted omgeving vormen. Elke dienst heeft een eigen functie,
-            zoals bestanden beheren, media bekijken, kosten verdelen of
-            de server beveiligen.
-        </p>
-
-        <h3>1. Traefik</h3>
-
-        <h3>Algemeen doel</h3>
-        <p>
-            Traefik is een reverse proxy. Een reverse proxy ontvangt
-            inkomend verkeer en stuurt dit door naar de juiste applicatie.
-            Daarnaast kan Traefik automatisch HTTPS-certificaten beheren.
-        </p>
-
-        <h3>Motivatie</h3>
-        <p>
-            Ik gebruik Traefik om al mijn webdiensten via één centraal
-            toegangspunt beschikbaar te maken. Hierdoor moet ik niet voor
-            iedere container afzonderlijk poorten openstellen.
-            Het maakt het beheer van mijn verschillende subdomeinen
-            overzichtelijker.
-        </p>
-
-        <h3>Technische opmerkingen</h3>
-        <p>
-            Traefik gebruikt de Docker-provider om containers te ontdekken.
-            De instelling <code>exposedbydefault=false</code> zorgt ervoor
-            dat containers niet automatisch publiek beschikbaar worden.
-            Alleen containers met de juiste Traefik-labels worden gepubliceerd.
-        </p>
-        <p>
-            Het verkeer komt binnen op poort 80 en 443. Verkeer via HTTP
-            wordt doorgestuurd naar HTTPS. Let's Encrypt wordt gebruikt
-            om certificaten aan te vragen via de HTTP-challenge.
-        </p>
-        <p>
-            Traefik gebruikt een Docker-socket-proxy om informatie over
-            containers op te vragen. Hierdoor hoeft Traefik niet rechtstreeks
-            toegang te krijgen tot de Docker-socket.
-        </p>
-        <p>
-            De configuratie en certificaten worden opgeslagen in
-            <code>proxy/letsencrypt</code>.
-        </p>
-
-        <h3>2. Authentik</h3>
-
-        <h3>Algemeen doel</h3>
-        <p>
-            Authentik is een identity provider. Het beheert gebruikers
-            en controleert of iemand toegang krijgt tot een toepassing.
-            Het kan gebruikt worden als centrale authenticatielaag voor
-            verschillende diensten.
-        </p>
-
-        <h3>Motivatie</h3>
-        <p>
-            Ik gebruik Authentik om mijn toepassingen te beschermen.
-            Hierdoor kan ik de toegang centraal beheren in plaats van
-            iedere dienst volledig afzonderlijk te beveiligen.
-            Dit maakt mijn omgeving overzichtelijker en zorgt voor een
-            extra beveiligingslaag.
-        </p>
-
-        <h3>Technische opmerkingen</h3>
-        <p>
-            Authentik bestaat uit drie containers: een PostgreSQL-database,
-            de Authentik-server en een worker.
-            De server en worker gebruiken dezelfde Authentik-configuratie
-            en maken verbinding met PostgreSQL.
-        </p>
-        <p>
-            De server is verbonden met het interne standaardnetwerk en
-            het externe Docker-netwerk <code>proxy</code>.
-            Traefik gebruikt Forward Auth om bij beschermde toepassingen
-            te controleren of een gebruiker aangemeld is.
-        </p>
-        <p>
-            De Authentik-server is bereikbaar via
-            <code>auth.74.152.67.116.nip.io</code>.
-            De configuratie gebruikt omgevingsvariabelen voor onder andere
-            het databasewachtwoord en de geheime sleutel.
-        </p>
-
-        <h3>3. Nextcloud</h3>
-
-        <h3>Algemeen doel</h3>
-        <p>
-            Nextcloud is een persoonlijke cloudomgeving waarmee bestanden
-            online opgeslagen, beheerd en gedeeld kunnen worden.
-        </p>
-
-        <h3>Motivatie</h3>
-        <p>
-            Ik gebruik Nextcloud om mijn eigen bestanden op mijn server
-            te bewaren en te beheren. Hierdoor heb ik een persoonlijke
-            cloudomgeving die ik zelf controleer.
-        </p>
-
-        <h3>Technische opmerkingen</h3>
-        <p>
-            Nextcloud gebruikt PostgreSQL als database en Redis als
-            ondersteunende dienst. De gegevens van Nextcloud worden
-            opgeslagen in een Docker-volume.
-        </p>
-        <p>
-            De database en Redis zijn verbonden met het interne netwerk
-            <code>nextcloud-backend</code>. Hierdoor zijn deze diensten
-            niet rechtstreeks via het publieke netwerk bereikbaar.
-        </p>
-        <p>
-            Nextcloud is verbonden met zowel het proxy-netwerk als het
-            backendnetwerk. Traefik stuurt verkeer voor
-            <code>cloud.74.152.67.116.nip.io</code> door naar Nextcloud.
-            De configuratie bevat ook instellingen voor de correcte werking
-            achter een HTTPS-reverse proxy.
-        </p>
-
-        <h3>4. PostgreSQL</h3>
-
-        <h3>Algemeen doel</h3>
-        <p>
-            PostgreSQL is een relationeel databasebeheersysteem.
-            Het slaat gegevens gestructureerd op en maakt het mogelijk
-            om deze gegevens op te vragen en aan te passen.
-        </p>
-
-        <h3>Motivatie</h3>
-        <p>
-            Ik gebruik PostgreSQL omdat verschillende toepassingen
-            gegevens moeten bewaren. De databases zorgen ervoor dat
-            gegevens beschikbaar blijven wanneer een container opnieuw
-            wordt gestart.
-        </p>
-
-        <h3>Technische opmerkingen</h3>
-        <p>
-            In mijn omgeving worden aparte PostgreSQL-containers gebruikt
-            voor Nextcloud, de Kostenverdeler en Authentik.
-            Hierdoor zijn de databases van de verschillende toepassingen
-            van elkaar gescheiden.
-        </p>
-        <p>
-            De database van Nextcloud gebruikt het netwerk
-            <code>nextcloud-backend</code>. De database van de Kostenverdeler
-            gebruikt <code>kosten-backend</code>. De Authentik-database
-            gebruikt het eigen interne netwerk van de Authentik-Compose.
-        </p>
-        <p>
-            De databases gebruiken Docker-volumes om hun gegevens
-            persistent op te slaan. Healthchecks controleren of de
-            PostgreSQL-diensten klaar zijn om verbindingen te aanvaarden.
-        </p>
-
-        <h3>5. Redis</h3>
-
-        <h3>Algemeen doel</h3>
-        <p>
-            Redis is een snelle gegevensopslag die voornamelijk in het
-            geheugen werkt. Applicaties kunnen Redis gebruiken voor
-            tijdelijke gegevens en ondersteunende verwerking.
-        </p>
-
-        <h3>Motivatie</h3>
-        <p>
-            Ik gebruik Redis als ondersteunende dienst voor Nextcloud.
-            Hierdoor kan Nextcloud bepaalde gegevens efficiënter verwerken.
-        </p>
-
-        <h3>Technische opmerkingen</h3>
-        <p>
-            Redis draait in een aparte container en is verbonden met
-            het netwerk <code>nextcloud-backend</code>.
-            De toegang wordt beveiligd met een wachtwoord dat via
-            een omgevingsvariabele wordt ingesteld.
-            Nextcloud krijgt de verbindingsgegevens via zijn
-            eigen omgevingsvariabelen.
-        </p>
-
-        <h3>6. Jellyfin</h3>
-
-        <h3>Algemeen doel</h3>
-        <p>
-            Jellyfin is een mediaserver waarmee persoonlijke films en
-            andere mediabestanden via een webinterface bekeken kunnen worden.
-        </p>
-
-        <h3>Motivatie</h3>
-        <p>
-            Ik gebruik Jellyfin om mijn eigen filmcollectie op mijn server
-            beschikbaar te maken. Zo kan ik mijn mediabestanden via mijn
-            eigen omgeving bekijken.
-        </p>
-
-        <h3>Technische opmerkingen</h3>
-        <p>
-            Jellyfin gebruikt aparte Docker-volumes voor configuratie
-            en cache. De map <code>media</code> van de server wordt
-            als alleen-lezen map gekoppeld aan de container.
-        </p>
-        <p>
-            Traefik stuurt verkeer voor
-            <code>films.74.152.67.116.nip.io</code> door naar de
-            Jellyfin-container op poort 8096.
-            De toegang wordt beschermd met de Authentik-middleware.
-        </p>
-
-        <h3>7. Uptime Kuma</h3>
-
-        <h3>Algemeen doel</h3>
-        <p>
-            Uptime Kuma is een monitoringtoepassing waarmee de
-            beschikbaarheid van websites en andere diensten gecontroleerd
-            kan worden.
-        </p>
-
-        <h3>Motivatie</h3>
-        <p>
-            Ik gebruik Uptime Kuma om te controleren of mijn verschillende
-            diensten bereikbaar blijven. Ook gebruik ik het om meldingen
-            over de uitvoering van mijn back-ups op te volgen.
-        </p>
-
-        <h3>Technische opmerkingen</h3>
-        <p>
-            Uptime Kuma bewaart zijn gegevens in een Docker-volume.
-            Traefik stuurt verkeer voor
-            <code>status.74.152.67.116.nip.io</code> door naar poort 3001
-            van de container.
-            De webinterface wordt beschermd via Authentik.
-        </p>
-        <p>
-            Het back-upscript stuurt een melding naar Uptime Kuma.
-            Wanneer een back-up mislukt of wanneer er geen dagelijkse
-            melding binnenkomt, kan de monitor dit aangeven.
-        </p>
-
-        <h3>8. Kostenverdeler</h3>
-
-        <h3>Algemeen doel</h3>
-        <p>
-            De Kostenverdeler is mijn eigen applicatie waarmee gezamenlijke
-            uitgaven van een groep vrienden bijgehouden en verdeeld kunnen
-            worden. De applicatie helpt om te bepalen wie betaald heeft
-            en hoeveel andere deelnemers nog moeten terugbetalen.
-        </p>
-
-        <h3>Motivatie</h3>
-        <p>
-            Ik heb deze applicatie zelf ontwikkeld omdat ik een praktische
-            toepassing wilde bouwen die ik zelf kan gebruiken.
-            Het project geeft mij ook de mogelijkheid om zelf een applicatie
-            te ontwikkelen en deze te integreren in mijn DevOps-omgeving.
-        </p>
-
-        <h3>Technische opmerkingen</h3>
-        <p>
-            De applicatie is geschreven in Python en wordt opgebouwd
-            vanuit de Dockerfile in <code>apps/kostenverdeler</code>.
-            PostgreSQL wordt gebruikt om de gegevens op te slaan.
-        </p>
-        <p>
-            De applicatie en database communiceren via het interne netwerk
-            <code>kosten-backend</code>. De applicatie is daarnaast verbonden
-            met het proxy-netwerk zodat Traefik ze kan bereiken.
-            De applicatie luistert intern op poort 8000.
-        </p>
-        <p>
-            De container gebruikt een read-only bestandssysteem,
-            een tijdelijke map voor <code>/tmp</code>, verwijdert
-            onnodige Linux-capabilities en gebruikt
-            <code>no-new-privileges</code>.
-            Deze instellingen beperken de rechten van de container.
-        </p>
-
-        <h3>9. Nginx - Informatiewebsite</h3>
-
-        <h3>Algemeen doel</h3>
-        <p>
-            Nginx is een webserver die onder andere statische websites
-            kan aanbieden. In mijn project wordt Nginx gebruikt om deze
-            documentatiepagina te publiceren.
-        </p>
-
-        <h3>Motivatie</h3>
-        <p>
-            Ik gebruik een aparte informatiepagina om uit te leggen hoe
-            mijn server en de verschillende diensten zijn opgebouwd.
-            Hierdoor kan iemand die mijn project bekijkt ook begrijpen
-            hoe de omgeving werkt.
-        </p>
-
-        <h3>Technische opmerkingen</h3>
-        <p>
-            De Nginx-container gebruikt de image
-            <code>nginx:1.27-alpine</code>.
-            De lokale map <code>apps/info</code> wordt als alleen-lezen
-            map gekoppeld aan <code>/usr/share/nginx/html</code>.
-            Daardoor kan Nginx de <code>index.html</code> aanbieden.
-        </p>
-        <p>
-            De container is verbonden met het proxy-netwerk en wordt
-            bereikbaar via
-            <code>info.74.152.67.116.nip.io</code>.
-            Traefik verzorgt de HTTPS-verbinding en de Authentik-middleware
-            beschermt de toegang.
-        </p>
-
-        <h3>10. Docker Socket Proxy</h3>
-
-        <h3>Algemeen doel</h3>
-        <p>
-            De Docker Socket Proxy geeft beperkte toegang tot de
-            Docker API. Hierdoor kunnen andere containers bepaalde
-            informatie over Docker opvragen zonder rechtstreeks
-            toegang te krijgen tot de volledige Docker-socket.
-        </p>
-
-        <h3>Motivatie</h3>
-        <p>
-            Traefik moet weten welke containers beschikbaar zijn om
-            het inkomende verkeer correct door te sturen.
-            Ik gebruik de socket-proxy als extra beveiligingslaag
-            tussen Traefik en Docker.
-        </p>
-
-        <h3>Technische opmerkingen</h3>
-        <p>
-            De socket-proxy gebruikt de Docker-socket als read-only
-            volume en staat op een afzonderlijk intern netwerk.
-            De instelling <code>CONTAINERS=1</code> laat de benodigde
-            toegang tot containerinformatie toe.
-            Traefik communiceert met de proxy via poort 2375 op
-            het interne Docker-netwerk.
-        </p>
-
-        <h3>11. Restic</h3>
-
-        <h3>Algemeen doel</h3>
-        <p>
-            Restic is een back-uptoepassing waarmee gegevens versleuteld
-            en incrementeel opgeslagen kunnen worden.
-        </p>
-
-        <h3>Motivatie</h3>
-        <p>
-            Ik gebruik Restic om gegevensverlies te voorkomen.
-            Mijn server bevat onder andere databases, configuratiebestanden
-            en bestanden van mijn toepassingen. Door regelmatig
-            back-ups te maken, kan ik deze gegevens herstellen wanneer
-            er iets misgaat.
-        </p>
-
-        <h3>Technische opmerkingen</h3>
-        <p>
-            Restic draait niet als Docker-container in mijn Compose-bestanden.
-            De back-ups worden uitgevoerd door een shellscript dat
-            automatisch gestart wordt via een systemd service en timer.
-        </p>
-        <p>
-            De back-up wordt iedere nacht om 03:00 uur uitgevoerd.
-            Eerst worden database-dumps gemaakt. Daarna worden de
-            geselecteerde bestanden en configuraties opgeslagen.
-        </p>
-        <p>
-            Het bewaarbeleid bestaat uit 7 dagelijkse, 4 wekelijkse
-            en 6 maandelijkse back-ups. Wekelijks wordt een deel van
-            de opgeslagen gegevens gecontroleerd.
-        </p>
-        <p>
-            Het resultaat wordt doorgestuurd naar Uptime Kuma.
-            De herstelprocedure staat beschreven in
-            <code>docs/restore.md</code>.
-        </p>
-    </section>
-
-    <!-- DEPLOYMENT -->
-
-    <section id="deployment">
-        <h2>Deployment</h2>
-
-        <h3>1. Serveromgeving</h3>
-        <p>
-            Mijn project draait op een server met Ubuntu Server 24.04 LTS.
-            De server heeft het publieke IP-adres
-            <code>74.152.67.116</code>.
-        </p>
-        <p>
-            Voor de domeinnaam gebruik ik nip.io.
-            Hierdoor kan ik een domeinnaam gebruiken die automatisch
-            naar mijn publieke IP-adres verwijst.
-            Mijn basisdomein is
-            <code>74.152.67.116.nip.io</code>.
-        </p>
-        <p>
-            De verschillende toepassingen worden bereikbaar gemaakt via
-            subdomeinen. Traefik ontvangt het verkeer en bepaalt aan
-            de hand van de hostname naar welke container het verzoek
-            doorgestuurd moet worden.
-        </p>
-
-        <h3>2. Benodigde software en configuratie</h3>
-        <p>
-            Op de server wordt Docker met Docker Compose gebruikt
-            om de containers te beheren.
-            De configuratie van de hoofdtoepassingen staat in
-            <code>compose.yaml</code>.
-            Authentik heeft een afzonderlijk Compose-bestand:
-            <code>auth/compose.yml</code>.
-        </p>
-        <p>
-            Voor de deployment moeten de nodige omgevingsvariabelen
-            ingevuld worden. De wachtwoorden en geheime sleutels
-            worden niet rechtstreeks in de Compose-bestanden geplaatst.
-        </p>
-
-        <p>De hoofdconfiguratie gebruikt onder andere:</p>
-        <ul>
-            <li><code>DOMAIN</code> voor de basisdomeinnaam.</li>
-            <li><code>ACME_EMAIL</code> voor Let's Encrypt.</li>
-            <li><code>NEXTCLOUD_DB_PASSWORD</code> voor de Nextcloud-database.</li>
-            <li><code>NEXTCLOUD_REDIS_PASSWORD</code> voor Redis.</li>
-            <li><code>NEXTCLOUD_ADMIN_USER</code> en <code>NEXTCLOUD_ADMIN_PASSWORD</code> voor het Nextcloud-beheeraccount.</li>
-            <li><code>KOSTEN_DB_PASSWORD</code> voor de database van de Kostenverdeler.</li>
-        </ul>
-
-        <p>Authentik gebruikt onder andere:</p>
-        <ul>
-            <li><code>PG_DB</code>, <code>PG_USER</code> en <code>PG_PASS</code> voor PostgreSQL.</li>
-            <li><code>AUTHENTIK_SECRET_KEY</code> voor de geheime sleutel.</li>
-            <li><code>DOMAIN</code> voor de domeinnaam.</li>
-        </ul>
-
-        <h3>3. Containers starten</h3>
-        <p>
-            Eerst wordt de hoofdconfiguratie gestart.
-            Hierdoor wordt onder andere het gedeelde Docker-netwerk
-            <code>proxy</code> aangemaakt.
-            Authentik gebruikt dit netwerk als extern netwerk.
-        </p>
-
-        <pre><code># Hoofdconfiguratie starten
-docker compose up -d
-
-# Authentik starten
-docker compose --env-file auth/.env -f auth/compose.yml up -d</code></pre>
-
-        <p>
-            Na het starten kunnen de containers gecontroleerd worden
-            met de volgende commando's:
-        </p>
-
-        <pre><code># Status hoofdcontainers
-docker compose ps
-
-# Status Authentik-containers
-docker compose --env-file auth/.env -f auth/compose.yml ps</code></pre>
-
-        <h3>4. Verwerking van inkomend verkeer</h3>
-        <p>
-            Traefik is het centrale toegangspunt voor de webdiensten.
-            De server stelt poort 80 en 443 beschikbaar.
-            HTTP-verkeer wordt doorgestuurd naar HTTPS.
-        </p>
-        <p>
-            Traefik gebruikt de Docker-provider om containers te ontdekken.
-            De labels in de Compose-bestanden bepalen welke hostname
-            bij welke container hoort.
-            De instelling <code>exposedbydefault=false</code> voorkomt
-            dat containers zonder expliciete configuratie automatisch
-            publiek bereikbaar worden.
-        </p>
-        <p>
-            Voor HTTPS gebruikt Traefik Let's Encrypt met de HTTP-challenge.
-            De certificaten worden opgeslagen in
-            <code>proxy/letsencrypt/acme.json</code>.
-        </p>
-
-        <h3>5. Authenticatie en toegangscontrole</h3>
-        <p>
-            Authentik werkt samen met Traefik via Forward Auth.
-            Wanneer een gebruiker een beschermde dienst opent,
-            controleert Traefik via Authentik of de gebruiker toegang heeft.
-        </p>
-        <p>
-            De middleware wordt via labels aan de routers gekoppeld.
-            Zo wordt de toegangscontrole centraal geregeld voor
-            onder andere Nextcloud, Jellyfin, de Kostenverdeler,
-            de informatiepagina en Uptime Kuma.
-        </p>
-
-        <h3>6. Docker-netwerken</h3>
-        <p>
-            De containers worden verdeeld over verschillende netwerken.
-            Hierdoor communiceren toepassingen alleen met de diensten
-            die ze nodig hebben.
-        </p>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Netwerk</th>
-                    <th>Doel</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>proxy</td>
-                    <td>Verbinding tussen Traefik en de webdiensten.</td>
-                </tr>
-                <tr>
-                    <td>nextcloud-backend</td>
-                    <td>Verbinding tussen Nextcloud, PostgreSQL en Redis.</td>
-                </tr>
-                <tr>
-                    <td>kosten-backend</td>
-                    <td>Verbinding tussen de Kostenverdeler en PostgreSQL.</td>
-                </tr>
-                <tr>
-                    <td>socket</td>
-                    <td>Interne communicatie tussen Traefik en de socket-proxy.</td>
-                </tr>
-                <tr>
-                    <td>Authentik default</td>
-                    <td>Intern netwerk voor de Authentik-containers.</td>
-                </tr>
-            </tbody>
-        </table>
-
-        <h3>7. Back-updeployment</h3>
-        <p>
-            De back-ups worden buiten Docker Compose beheerd.
-            Een systemd service voert het back-upscript uit.
-            De bijbehorende systemd timer start deze service iedere
-            nacht om 03:00 uur.
-        </p>
-        <p>
-            Het script maakt eerst database-dumps en slaat daarna
-            de geselecteerde bestanden op met Restic.
-            De uitvoering wordt gemeld aan Uptime Kuma.
-            De configuratiebestanden hiervoor staan in de map
-            <code>backup</code>.
-        </p>
-
-        <h3>8. Versiebeheer en updates</h3>
-        <p>
-            De configuratiebestanden en eigen applicatie worden bijgehouden
-            met Git en GitHub. Gevoelige bestanden, zoals wachtwoorden,
-            sleutels en certificaatgegevens, worden uitgesloten via
-            <code>.gitignore</code>.
-        </p>
-        <p>
-            De deployment gebeurt momenteel handmatig met Docker Compose.
-            Er is geen automatische CI/CD-pipeline gekoppeld aan GitHub.
-            Na wijzigingen aan de configuratie of applicatie worden
-            de nodige containers opnieuw opgebouwd of gestart.
-        </p>
-
-        <h3>9. Herstel en onderhoud</h3>
-        <p>
-            Voor het herstellen van gegevens gebruik ik Restic en
-            de database-dumps. De herstelstappen zijn beschreven in
-            <code>docs/restore.md</code>.
-        </p>
-        <p>
-            Voor het onderhoud controleer ik de status van de containers,
-            de logbestanden, de bereikbaarheid van de diensten en de
-            resultaten van de back-ups.
-        </p>
-
-        <div class="note">
-            <strong>Opmerking:</strong>
-            De exacte waarden van wachtwoorden, geheime sleutels en
-            andere gevoelige configuratiegegevens worden niet in deze
-            documentatie gepubliceerd. Deze moeten bij een nieuwe
-            installatie zelf ingevuld worden in de juiste
-            omgevingsbestanden.
+  </header>
+
+  <main class="wrap">
+    <div class="part" id="diensten">
+      <h1>Diensten</h1>
+
+      <!-- Traefik -->
+      <section class="service-doc" id="traefik">
+        <div class="who"><h2>Traefik</h2>
+        <a class="host" data-sub="traefik" data-show>traefik</a>
         </div>
-    </section>
+        <div class="content">
+          <h3>algemeen doel</h3>
+          <p>Traefik is de voordeur van mijn server. Alles wat van buiten komt, gaat erdoor. Hij regelt de HTTPS-certificaten en kijkt naar de naam in het adres om te bepalen naar welke container een bezoek moet.</p>
 
-    <!-- NETWERK -->
+          <h3>motivatie</h3>
+          <p>Ik wilde meerdere diensten op één server, elk op een eigen adres, zonder voor elke dienst poorten en certificaten te moeten regelen. Het fijne aan Traefik is dat de containers zelf zeggen waar ze te vinden zijn, met labels in Compose. Een nieuwe dienst toevoegen is dan één blokje bijschrijven en klaar.</p>
+          <p>Met nginx had ik voor elke dienst een apart configuratiebestand moeten bijhouden. Caddy had ook gekund en is eenvoudiger, maar Traefik past beter bij Docker en werkt vlot samen met Authentik.</p>
 
-    <section id="netwerk">
-        <h2>Overzicht van de bereikbare diensten</h2>
+          <h3>technische opmerkingen</h3>
+          <ul>
+            <li>Poort 80 stuurt iedereen meteen door naar 443. Dat zijn ook de enige twee poorten die de stack naar buiten opent.</li>
+            <li>Traefik toont niet zomaar alles. Met <code>exposedbydefault=false</code> krijgt een container pas een adres als ik dat zelf aanvraag met <code>traefik.enable=true</code>. Met <code>providers.docker.network=proxy</code> weet hij ook welk netwerk hij moet gebruiken als een container er meer dan één heeft.</li>
+            <li>Hij praat niet rechtstreeks met Docker, maar via <code>tcp://socket-proxy:2375</code> (zie Docker-socket-proxy).</li>
+            <li>De certificaten komen van Let's Encrypt via de HTTP-challenge (resolver <code>le</code>) en worden bewaard in <code>./proxy/letsencrypt/acme.json</code>. Ik heb de resolver op de <code>websecure</code>-entrypoint gezet, zodat elke nieuwe dienst zijn certificaat vanzelf krijgt.</li>
+            <li>Ik gebruik twee middlewares: <code>authentik</code> (de logincontrole, gedefinieerd bij Authentik) en <code>nextcloud-dav</code> (zie Nextcloud). Elke dienst kiest zelf welke hij nodig heeft.</li>
+            <li>Het netwerk heet vast <code>proxy</code>, zodat de aparte Authentik-stack er later aan kan haken. Telemetrie en de versiecontrole staan uit.</li>
+          </ul>
+        </div>
+      </section>
 
+      <!-- socket-proxy -->
+      <section class="service-doc" id="socket-proxy">
+        <div class="who"><h2>Docker-socket-proxy</h2></div>
+        <div class="content">
+          <h3>algemeen doel</h3>
+          <p>De Docker-socket-proxy vormt een beveiligde tussenlaag tussen Traefik en de Docker API. Traefik gebruikt de Docker API om informatie over actieve containers en hun labels op te vragen.</p>
+
+          <h3>motivatie</h3>
+          <p>Rechtstreekse toegang tot de Docker-socket brengt een groot beveiligingsrisico met zich mee. Wie volledige toegang tot deze socket verkrijgt, kan verregaande controle over de Docker-omgeving en mogelijk de volledige server krijgen. Door een socket-proxy te gebruiken, beperk ik de toegang tot de Docker API. Zo krijgt Traefik alleen de informatie die het nodig heeft om mijn diensten automatisch te ontdekken en correct door te sturen.</p>
+
+          <h3>technische opmerkingen</h3>
+          <ul>
+            <li>Het image van Tecnativa, met alleen <code>CONTAINERS=1</code> aan. De rest van de Docker-API is dicht, en alles wat iets wijzigt wordt standaard geweigerd.</li>
+            <li>De socket (<code>:ro</code>) zit alleen in deze container. Die hangt op het netwerk <code>socket</code>, dat ik als <code>internal</code> heb gemarkeerd en alleen met Traefik deel. Er is dus geen poort naar buiten.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Authentik -->
+      <section class="service-doc" id="authentik">
+        <div class="who">
+          <h2>Authentik</h2>
+          <a class="host" data-sub="auth" data-show>auth</a>
+        </div>
+        <div class="content">
+          <h3>algemeen doel</h3>
+          <p>Authentik houdt bij wie er een account heeft en of die persoon binnen mag. Je logt één keer in en daarmee kom je bij alle diensten (single sign-on). Ik gebruik hem als slagboom voor elke dienst, via forward-auth in Traefik.</p>
+
+          <h3>motivatie</h3>
+          <p>Zonder Authentik had elke dienst een eigen wachtwoord gehad. Een deel van mijn diensten, zoals deze pagina en mijn eigen app, heeft zelf geen login en zou dan gewoon open staan. Nu komt niemand binnen zonder aan te melden, en beheer ik maar één account per persoon.</p>
+          <p>Ik koos Authentik omdat ik hem interessant vond en omdat hij meer kan dan alleen een slagboom. Authelia is lichter, maar werkt vooral met configuratiebestanden en heeft minder voor gebruikersbeheer in een webinterface. Keycloak kan veel, maar is voor mijn kleine server zwaar. Met Authentik kan Nextcloud later ook via OIDC inloggen.</p>
+
+          <h3>technische opmerkingen</h3>
+          <ul>
+            <li>Authentik draait als aparte stack in <code>auth/compose.yml</code>: server, worker en PostgreSQL 16. Alleen de server hangt aan het netwerk <code>proxy</code>. De database en de worker blijven intern. De Docker-socket uit het standaardbestand heb ik eruit gehaald, want de ingebouwde outpost heeft hem niet nodig.</li>
+            <li>Het adres <code>auth.&lt;domein&gt;</code> zelf heeft geen logincontrole. Anders zou je er nooit kunnen inloggen.</li>
+            <li>De middleware <code>authentik</code> staat als label op de server en wijst naar <code>http://authentik-server:9000/outpost.goauthentik.io/auth/traefik</code>. Via <code>trustForwardHeader</code> en de response-headers zoals <code>X-authentik-username</code> weet een dienst wie er binnenkomt.</li>
+            <li>Ik gebruik één Proxy Provider in de modus <em>forward auth (domain level)</em>, met het basisdomein als cookiedomein. Daardoor geldt één login voor alle subdomeinen. Eén applicatie (<code>DevOpsProject</code>) hangt aan de ingebouwde outpost.</li>
+            <li>In de outpostconfiguratie staat <code>authentik_host: http://localhost:9000</code> voor de interne verbinding en <code>authentik_host_browser: https://auth.&lt;domein&gt;</code> voor het adres waar de browser naartoe gestuurd wordt. Zonder die tweede regel stuurt de outpost je browser naar <code>localhost</code>.</li>
+            <li>De geheimen (<code>PG_PASS</code> en <code>AUTHENTIK_SECRET_KEY</code>) staan in <code>auth/.env</code>, buiten Git.</li>
+            <li class="note-inline">Wat nog niet goed is: de instellingen in Authentik (applicatie, provider, outpost) klik ik met de hand in elkaar. Ze zitten wel in de database en dus in de back-up, maar niet als code in Git. Met Authentik-blueprints kon dat wel.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Nextcloud -->
+      <section class="service-doc" id="nextcloud">
+        <div class="who">
+          <h2>Nextcloud</h2>
+          <a class="host" data-sub="cloud" data-show>cloud</a>
+        </div>
+        <div class="content">
+          <h3>algemeen doel</h3>
+          <p>Nextcloud is mijn eigen cloudopslag. Ik bewaar er bestanden in, kan ze synchroniseren en delen, en er zitten ook een agenda en contacten in.</p>
+
+          <h3>motivatie</h3>
+          <p>Er staan al bestanden in en ik gebruik hem om ze te bewaren en te delen. Google Drive en OneDrive zijn makkelijker, maar daar bepaalt de aanbieder wat er met mijn bestanden gebeurt. Met Nextcloud weet ik waar ze staan en wie erbij kan.</p>
+
+          <h3>technische opmerkingen</h3>
+          <ul>
+            <li>Ik gebruik de <code>apache</code>-variant van een vaste versie. Daar zit de webserver al in, dus ik heb geen aparte nginx en PHP-FPM nodig.</li>
+            <li>Nextcloud krijgt PostgreSQL 17 (<code>nextcloud-db</code>) en Redis 7 (<code>nextcloud-redis</code>, met wachtwoord, voor caching en het vergrendelen van bestanden). Beide staan op het interne netwerk <code>nextcloud-backend</code> (<code>internal: true</code>). Alleen Nextcloud zit tegelijk op dat netwerk en op <code>proxy</code>. Via een healthcheck wacht hij tot de database klaar is.</li>
+            <li>De omgevingsvariabelen geven de database, het beheerdersaccount en <code>NEXTCLOUD_TRUSTED_DOMAINS</code> door. <code>OVERWRITEHOST</code> en <code>OVERWRITEPROTOCOL=https</code> zorgen dat Nextcloud achter de proxy de juiste links maakt. Met <code>TRUSTED_PROXIES=172.16.0.0/12</code> (de Docker-netwerken) vertrouwt hij de proxy voor het echte IP-adres en het HTTPS-karakter van de verbinding.</li>
+            <li>Let op: die variabelen worden alleen bij de eerste installatie gelezen. Bij een ander domein pas ik <code>trusted_domains</code> en <code>overwritehost</code> aan met <code>occ</code>.</li>
+            <li>De middleware <code>nextcloud-dav</code> stuurt <code>/.well-known/carddav</code> en <code>/caldav</code> door naar <code>/remote.php/dav</code>, zoals Nextcloud verwacht. De Authentik-controle staat daar vóór.</li>
+            <li class="note-inline">Wat nog niet goed is: de forward-auth werkt voor het web, maar de synchronisatie-apps kunnen niet via een loginpagina inloggen en werken daarom niet. Met OIDC via Authentik zou dat oplosbaar zijn.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Jellyfin -->
+      <section class="service-doc" id="jellyfin">
+        <div class="who">
+          <h2>Jellyfin</h2>
+          <a class="host" data-sub="films" data-show>films</a>
+        </div>
+        <div class="content">
+          <h3>algemeen doel</h3>
+          <p>Jellyfin is een mediaserver. Hij zet mijn films (en series of muziek) in een nette bibliotheek en streamt ze naar mijn browser.</p>
+
+          <h3>motivatie</h3>
+          <p>Ik kijk er films die ik mag gebruiken, op één plek en zonder abonnement. Plex is bekender, maar je hebt er een account bij een derde partij voor nodig en een deel van de functies zit achter betaling. Jellyfin is open source en draait helemaal op mijn eigen server.</p>
+
+          <h3>technische opmerkingen</h3>
+          <ul>
+            <li>De configuratie (<code>jellyfin_config</code>) zit in de back-up. De cache (<code>jellyfin_cache</code>) niet, die bouwt zich vanzelf weer op.</li>
+            <li>De map <code>./media</code> is als <code>/media</code> read-only gekoppeld, dus Jellyfin kan mijn bestanden nooit wijzigen of wissen. De films zelf zitten niet in de back-up: ze zijn te vervangen en nemen veel plaats in.</li>
+            <li>Jellyfin luistert op poort 8096 (label <code>loadbalancer.server.port</code>) en staat achter de Authentik-middleware.</li>
+            <li>De VM heeft geen GPU, dus omzetten van video gebeurt op de processor. Ik gebruik daarom mp4-bestanden met H.264 en AAC, die zonder omzetten kunnen afspelen.</li>
+            <li class="note-inline">Wat nog niet goed is: net als bij Nextcloud kunnen apps niet langs de forward-auth. Ik gebruik daarom de webinterface.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Kostenverdeler -->
+      <section class="service-doc" id="kostenverdeler">
+        <div class="who">
+          <h2>Kostenverdeler</h2>
+          <a class="host" data-sub="kosten" data-show>kosten</a>
+        </div>
+        <div class="content">
+          <h3>algemeen doel</h3>
+          <p>Dit is mijn eigen app om kosten in een groep te delen. Je voert een uitgave in, geeft aan wie betaald heeft en over wie ze verdeeld wordt. De app houdt per persoon het saldo bij en zegt wie wie hoeveel moet betalen, met zo weinig mogelijk betalingen.</p>
+
+          <h3>motivatie</h3>
+          <p>Ik deel kosten met huisgenoten en vrienden en wilde niet telkens zelf uitrekenen wie wie nog iets schuldig is. Meerdere mensen gebruiken de app al, en ze zitten elk met elkaar in groepen.</p>
+          <p>Splitwise bestaat natuurlijk, maar dat is gesloten software met een account bij een externe partij. Door het zelf te bouwen blijft de data bij mij en kan ik eraan toevoegen wat ik nodig heb, zoals groepen en uitnodigingen.</p>
+
+          <h3>technische opmerkingen</h3>
+          <ul>
+            <li>De app is geschreven in Python 3.13 met FastAPI, Jinja2-templates en psycopg 3, zonder ORM. De queries zijn gewoon SQL met parameters, dus SQL-injectie is uitgesloten.</li>
+            <li>Bedragen rekent de app in gehele centen, zodat er geen afrondingsfouten ontstaan. Het bestand <code>logic.py</code> verdeelt de overgebleven centen eerlijk, berekent de saldi en bepaalt wie wie betaalt. Dat deel werkt zonder database en heeft unit-tests (pytest).</li>
+            <li>De app heeft geen eigen login. Ze leest de gebruikersnaam uit de header <code>X-authentik-username</code> en antwoordt met 401 als die ontbreekt. Dat is veilig, omdat de container geen poort naar buiten opent en alleen via Traefik bereikbaar is. Niemand kan die header dus zelf meesturen.</li>
+            <li>Elke route controleert eerst of je lid bent van de groep. Een niet-lid krijgt een 404, zodat hij niet eens ziet dat de groep bestaat. Een uitgave kan alleen verwijderd worden door wie ze toevoegde.</li>
+            <li>Een groep groeit via uitnodigingen. Een gedeeltelijke unieke index laat maar één openstaande uitnodiging per persoon per groep toe, en accepteren is één atomaire <code>UPDATE</code>, waardoor alleen de uitgenodigde zelf dat kan.</li>
+            <li>De database is PostgreSQL 17 (<code>kosten-db</code>) op het interne netwerk <code>kosten-backend</code>. De app maakt het schema bij het opstarten zelf aan en probeert het opnieuw tot de database klaar is. De verbinding komt uit <code>DB_*</code>-variabelen.</li>
+            <li>De container draait op <code>python:3.13-slim</code>, niet als root, met een <code>HEALTHCHECK</code> op <code>/health</code>. In Compose staat hij op <code>read_only</code> met <code>tmpfs</code> voor <code>/tmp</code>, <code>cap_drop: ALL</code> en <code>no-new-privileges</code>.</li>
+            <li>De opmaak is mijn eigen CSS, met een licht en een donker thema. JavaScript gebruik ik alleen om gebruikersnamen aan te vullen bij een uitnodiging, en de server controleert die invoer nog eens.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Uptime Kuma -->
+      <section class="service-doc" id="uptime-kuma">
+        <div class="who">
+          <h2>Uptime Kuma</h2>
+          <a class="host" data-sub="status" data-show>status</a>
+        </div>
+        <div class="content">
+          <h3>algemeen doel</h3>
+          <p>Uptime Kuma kijkt op vaste tijden of mijn diensten bereikbaar zijn, toont de geschiedenis en kan een melding sturen als er iets misgaat.</p>
+
+          <h3>motivatie</h3>
+          <p>Als je zelf host, moet je ook zelf merken wanneer iets stuk is. Uptime Kuma houdt al mijn diensten in de gaten, en ook mijn back-up. Prometheus met Grafana kan veel meer, maar dat is voor een handvol diensten overdreven.</p>
+
+          <h3>technische opmerkingen</h3>
+          <ul>
+            <li>Uptime Kuma hangt aan het netwerk <code>proxy</code> en controleert de diensten rechtstreeks, bijvoorbeeld <code>http://info</code>, <code>http://jellyfin:8096/health</code>, <code>http://nextcloud/status.php</code> en <code>http://kostenverdeler:8000/health</code>, plus het gezondheidsadres van Authentik. Zo test ik de dienst zelf, los van DNS en certificaten.</li>
+            <li>Voor de back-up gebruik ik een push-monitor met de naam <code>Backup</code> en een interval van 25 uur. Het back-upscript meldt zich na elke run via <code>docker exec traefik wget …/api/push/&lt;token&gt;</code>, over het interne netwerk. Meldt het zich een dag niet, dan wordt de monitor rood.</li>
+            <li>De data staat in het volume <code>uptime_kuma_data</code>, dat mee in de back-up gaat. De dienst zelf staat achter de Authentik-middleware.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Back-up -->
+      <section class="service-doc" id="backup">
+        <div class="who"><h2>Back-up (restic)</h2></div>
+        <div class="content">
+          <h3>algemeen doel</h3>
+          <p>Elke nacht maak ik een versleutelde kopie van mijn databases en belangrijkste bestanden, zodat ik kan terugzetten als er iets misgaat.</p>
+
+          <h3>motivatie</h3>
+          <p>Alles staat op één server, en als die stukgaat is de data weg. Een back-up die je nooit hebt uitgeprobeerd, is ook niets waard. Daarom heb ik het terugzetten echt getest.</p>
+          <p>Ik koos restic omdat het één programma is dat versleutelen, dubbele data wegwerken en incrementele back-ups meteen kan, en omdat het veel soorten opslag aankan voor als ik later een externe kopie wil. Een snapshot van de hele VM kopieert de schijf zonder dat de databases netjes zijn weggeschreven, en je kunt er lastig één bestand uit terughalen.</p>
+
+          <h3>technische opmerkingen</h3>
+          <ul>
+            <li><code>backup/backup.sh</code> draait om 03:00 via een systemd-timer. Met <code>Persistent=true</code> haalt hij een gemiste run in.</li>
+            <li>Van Nextcloud, de kostenverdeler en Authentik maak ik een <code>pg_dump -Fc</code>, nooit een kopie van de bestanden van een draaiende database. De dump gaat eerst naar een tijdelijk bestand. Een lege dump geldt als fout, zodat een goede dump nooit door een lege wordt vervangen.</li>
+            <li>Nextcloud staat tijdens de back-up even in onderhoudsmodus, zodat database en bestanden bij elkaar passen. Gaat er iets mis, dan zet het script hem altijd weer uit.</li>
+            <li>In de back-up zitten de volumes van Nextcloud, Jellyfin (alleen de config) en Uptime Kuma, de data van Authentik, de certificaten en de <code>.env</code>-bestanden. Er zitten geen films, caches of ruwe databasebestanden in.</li>
+            <li>Ik bewaar 7 dagelijkse, 4 wekelijkse en 6 maandelijkse versies. Elke week controleert <code>restic check --read-data-subset=5%</code> een deel van de data op fouten.</li>
+            <li>Het wachtwoord en de bestemming staan in <code>/etc/devopsproject-backup.env</code> (rechten 600, buiten Git). De repository staat lokaal. Een externe bestemming kan optioneel via <code>RESTIC_REPOSITORY_REMOTE</code>.</li>
+            <li>Het terugzetten heb ik getest met een databasedump in een wegwerpdatabase en met een bestand dat ik vergeleek met het origineel. De stappen staan in <code>docs/restore.md</code>.</li>
+            <li class="note-inline">Wat nog niet goed is: de kopie staat op dezelfde server. Dat beschermt tegen vergissingen en kapotte updates, maar niet tegen het verlies van de server zelf.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Infopagina -->
+      <section class="service-doc" id="infopagina">
+        <div class="who">
+          <h2>Infopagina</h2>
+          <a class="host" data-sub="info" data-show>info</a>
+        </div>
+        <div class="content">
+          <h3>algemeen doel</h3>
+          <p>Dit is de pagina die je nu leest: een gewone statische pagina die mijn omgeving uitlegt.</p>
+
+          <h3>motivatie</h3>
+          <p>Documentatie hoort bij de code. Staat de pagina in Git, dan verandert ze samen met de configuratie en loopt ze minder snel achter.</p>
+
+          <h3>technische opmerkingen</h3>
+          <ul>
+            <li><code>nginx:1.27-alpine</code> serveert de map <code>./apps/info</code> read-only, zonder eigen configuratie. Ook deze pagina staat achter de Authentik-middleware.</li>
+            <li>De links naar de diensten maakt de pagina in de browser aan, op basis van de hostnaam. Bij een ander domein hoef ik de pagina dus niet aan te passen.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <div class="part dep" id="deployment">
+      <h1>Deployment</h1>
+
+      <p>Alles draait op één Azure-VM met Ubuntu en Docker Compose, verdeeld over twee stacks: de hoofdstack (<code>compose.yaml</code>) en Authentik (<code>auth/compose.yml</code>). Alle code en configuratie staan in Git. Een pipeline heb ik niet. Ik rol met de hand uit via Git, zoals hieronder staat.</p>
+
+      <h2>Overzicht</h2>
+      <figure class="diagram">
+        <div class="diagram-scroll">
+          <svg viewBox="0 0 960 600" role="img" aria-labelledby="dgTitle dgDesc" xmlns="http://www.w3.org/2000/svg">
+            <title id="dgTitle">Schema van de omgeving</title>
+            <desc id="dgDesc">Een bezoeker komt via het internet bij Traefik. Traefik vraagt Authentik of de bezoeker is ingelogd en stuurt het verzoek daarna door naar info, films, status, kosten of cloud. Kosten en cloud gebruiken databases op interne netwerken die van buitenaf onbereikbaar zijn. Traefik leest containers via een socket-proxy.</desc>
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path class="head" d="M0,0 L10,5 L0,10 z"/>
+              </marker>
+            </defs>
+
+            <rect class="zone zone-blue" x="160" y="16" width="784" height="568" rx="14"/>
+            <text class="zl zl-blue" x="176" y="38">netwerk proxy</text>
+
+            <rect class="node n-plain" x="16" y="250" width="108" height="60" rx="10"/>
+            <text class="t c" x="70" y="276">Internet</text>
+            <text class="s c" x="70" y="294">bezoeker</text>
+            <path class="ln" d="M124 280 H188" marker-end="url(#arr)"/>
+            <text class="s c" x="156" y="270">443</text>
+
+            <rect class="node n-solid" x="190" y="250" width="132" height="60" rx="10"/>
+            <text class="t t-inv c" x="256" y="276">Traefik</text>
+            <text class="s s-inv c" x="256" y="294">reverse proxy</text>
+
+            <rect class="node n-amber" x="190" y="92" width="132" height="60" rx="10"/>
+            <text class="t c" x="256" y="118">Authentik</text>
+            <text class="s c" x="256" y="136">login en SSO</text>
+            <path class="ln" d="M256 250 V154" marker-end="url(#arr)"/>
+            <text class="s" x="264" y="206">wie ben jij?</text>
+
+            <rect class="zone zone-teal" x="346" y="78" width="130" height="88" rx="10"/>
+            <text class="zl zl-teal" x="356" y="94">eigen netwerk</text>
+            <rect class="node n-teal" x="358" y="102" width="106" height="50" rx="8"/>
+            <text class="t c" x="411" y="125">authentik-db</text>
+            <text class="s c" x="411" y="141">PostgreSQL</text>
+            <path class="ln" d="M322 122 H356" marker-end="url(#arr)"/>
+
+            <rect class="zone zone-teal" x="176" y="372" width="160" height="98" rx="10"/>
+            <text class="zl zl-teal" x="186" y="388">intern netwerk</text>
+            <rect class="node n-teal" x="190" y="400" width="132" height="56" rx="8"/>
+            <text class="t c" x="256" y="424">socket-proxy</text>
+            <text class="s c" x="256" y="441">leest Docker</text>
+            <path class="ln" d="M256 310 V398" marker-end="url(#arr)"/>
+            <text class="s" x="264" y="346">container-labels</text>
+
+            <path class="ln" d="M322 280 H490"/>
+            <text class="s c" x="406" y="270">na login doorgestuurd</text>
+            <path class="ln" d="M490 78 V458"/>
+            <path class="ln" d="M490 78 H518" marker-end="url(#arr)"/>
+            <path class="ln" d="M490 158 H518" marker-end="url(#arr)"/>
+            <path class="ln" d="M490 238 H518" marker-end="url(#arr)"/>
+            <path class="ln" d="M490 338 H518" marker-end="url(#arr)"/>
+            <path class="ln" d="M490 458 H518" marker-end="url(#arr)"/>
+
+            <a class="node-link" data-sub="info">
+              <rect class="node n-blue" x="520" y="50" width="180" height="56" rx="10"/>
+              <text class="t c" x="610" y="76">info</text>
+              <text class="s c" x="610" y="94">statische pagina (nginx)</text>
+            </a>
+            <a class="node-link" data-sub="films">
+              <rect class="node n-blue" x="520" y="130" width="180" height="56" rx="10"/>
+              <text class="t c" x="610" y="156">films</text>
+              <text class="s c" x="610" y="174">Jellyfin</text>
+            </a>
+            <a class="node-link" data-sub="status">
+              <rect class="node n-blue" x="520" y="210" width="180" height="56" rx="10"/>
+              <text class="t c" x="610" y="236">status</text>
+              <text class="s c" x="610" y="254">Uptime Kuma</text>
+            </a>
+            <a class="node-link" data-sub="kosten">
+              <rect class="node n-blue" x="520" y="310" width="180" height="56" rx="10"/>
+              <text class="t c" x="610" y="336">kosten</text>
+              <text class="s c" x="610" y="354">eigen app (FastAPI)</text>
+            </a>
+            <a class="node-link" data-sub="cloud">
+              <rect class="node n-blue" x="520" y="430" width="180" height="56" rx="10"/>
+              <text class="t c" x="610" y="456">cloud</text>
+              <text class="s c" x="610" y="474">Nextcloud</text>
+            </a>
+
+            <rect class="zone zone-teal" x="752" y="298" width="184" height="82" rx="10"/>
+            <text class="zl zl-teal" x="764" y="313">intern netwerk</text>
+            <rect class="node n-teal" x="766" y="320" width="156" height="48" rx="8"/>
+            <text class="t c" x="844" y="341">kosten-db</text>
+            <text class="s c" x="844" y="357">PostgreSQL</text>
+            <path class="ln" d="M700 338 H764" marker-end="url(#arr)"/>
+
+            <rect class="zone zone-teal" x="752" y="410" width="184" height="162" rx="10"/>
+            <text class="zl zl-teal" x="764" y="425">intern netwerk</text>
+            <rect class="node n-teal" x="766" y="434" width="156" height="48" rx="8"/>
+            <text class="t c" x="844" y="455">nextcloud-db</text>
+            <text class="s c" x="844" y="471">PostgreSQL</text>
+            <rect class="node n-teal" x="766" y="508" width="156" height="48" rx="8"/>
+            <text class="t c" x="844" y="529">nextcloud-redis</text>
+            <text class="s c" x="844" y="545">cache en vergrendeling</text>
+            <path class="ln" d="M700 448 H764" marker-end="url(#arr)"/>
+            <path class="ln" d="M700 468 H732 V532 H764" marker-end="url(#arr)"/>
+          </svg>
+        </div>
+        <ul class="legend">
+          <li><span class="swatch blue"></span>netwerk proxy, bereikbaar via Traefik</li>
+          <li><span class="swatch amber"></span>toegangscontrole</li>
+          <li><span class="swatch teal"></span>intern netwerk, onbereikbaar van buitenaf</li>
+        </ul>
+        <figcaption>Elke bezoeker gaat langs Traefik en Authentik. De databases staan op interne netwerken en hebben geen open poorten. Klik op een dienst in het schema om hem te openen.</figcaption>
+      </figure>
+
+      <h2>Bereikbaarheid</h2>
+      <p>De server is een VPS: een Azure-VM met een vast publiek IP-adres, zonder tunnel. In de firewall van Azure staan poort 80 en 443 open, en SSH is beperkt tot mijn eigen IP-adres.</p>
+      <p>Als domeinnaam gebruik ik <code>&lt;ip&gt;.nip.io</code>. Die dienst laat elke naam met een IP-adres erin naar dat adres wijzen, dus <code>kosten.&lt;ip&gt;.nip.io</code> werkt zonder dat ik DNS hoef te beheren. Let's Encrypt controleert de domeinen via poort 80. Heb je een eigen domein, dan volstaat een wildcard-A-record naar het IP-adres en pas je <code>DOMAIN</code> aan. Tailscale of een tunnel heb ik niet nodig.</p>
+
+      <h2>Voorbereiding</h2>
+      <p>Je hebt een Linux-VM nodig (ik gebruik Ubuntu) met een vast publiek IP en poort 80 en 443 open. Installeer daarop Docker, Git en restic:</p>
+      <pre><code>curl -fsSL https://get.docker.com | sh
+sudo usermod -aG docker "$USER"     # daarna opnieuw inloggen
+sudo apt install -y git restic</code></pre>
+
+      <h2>Starten</h2>
+      <ol>
+        <li>Haal de code op en maak je configuratie. In <code>.env.example</code> staan alle sleutels. <code>DOMAIN</code> is het basisdomein zonder <code>https://</code>, bijvoorbeeld <code>&lt;ip&gt;.nip.io</code>.
+<pre><code>git clone &lt;repository-url&gt; DevOpsProject &amp;&amp; cd DevOpsProject
+cp .env.example .env
+nano .env        # DOMAIN, ACME_EMAIL, wachtwoorden en het Nextcloud-beheerdersaccount
+mkdir -p media proxy/letsencrypt</code></pre>
+          Genereer elk wachtwoord met <code>openssl rand -base64 24 | tr -d '/+='</code>.</li>
+        <li>Start de hoofdstack. Die maakt het netwerk <code>proxy</code> aan en bouwt de kostenverdeler.
+<pre><code>docker compose up -d --build</code></pre></li>
+        <li>Maak <code>auth/.env</code> met <code>DOMAIN</code>, <code>PG_PASS</code> en <code>AUTHENTIK_SECRET_KEY</code> (een willekeurige tekst van ongeveer 60 tekens) en start Authentik. Dat moet na de hoofdstack, want het gebruikt het bestaande netwerk <code>proxy</code>.
+<pre><code>cd auth &amp;&amp; docker compose up -d &amp;&amp; cd ..</code></pre></li>
+      </ol>
+
+      <h2>Eerste configuratie</h2>
+      <p>Dit doe ik één keer met de hand in de webinterface (zie ook wat er nog niet goed is bij Authentik):</p>
+      <ol>
+        <li><strong>Authentik:</strong> open <code>https://auth.&lt;domein&gt;/if/flow/initial-setup/</code> en kies een wachtwoord voor de beheerder. Maak daarna een eigen gebruiker aan.</li>
+        <li><strong>Applicatie en provider:</strong> maak een applicatie met een <em>Proxy Provider</em> in de modus <em>forward auth (domain level)</em>. Als Authentication URL neem je <code>https://auth.&lt;domein&gt;</code>, als cookiedomein het basisdomein, en kies je de autorisatieflow met impliciete toestemming. Koppel de applicatie aan de <em>authentik Embedded Outpost</em>.</li>
+        <li><strong>Outpost:</strong> zet in de configuratie van de outpost <code>authentik_host: http://localhost:9000</code> en <code>authentik_host_browser: https://auth.&lt;domein&gt;</code>.</li>
+        <li><strong>Testen:</strong> open <code>https://info.&lt;domein&gt;</code> in een privévenster. Je moet naar de login worden gestuurd en daarna op de infopagina uitkomen.</li>
+        <li><strong>De rest:</strong> Nextcloud maakt zijn beheerder zelf aan bij de eerste start. In Jellyfin doorloop ik de wizard en voeg ik <code>/media</code> toe als bibliotheek. In Uptime Kuma maak ik een beheerder aan en de monitors die hierboven staan.</li>
+      </ol>
+
+      <h2>Back-ups instellen</h2>
+      <pre><code>sudo mkdir -p /var/backups/devopsproject
+sudo cp backup/backup.env.example /etc/devopsproject-backup.env
+sudo chmod 600 /etc/devopsproject-backup.env
+sudo nano /etc/devopsproject-backup.env        # RESTIC_PASSWORD invullen en ook in een wachtwoordmanager bewaren
+sudo bash -c 'set -a; . /etc/devopsproject-backup.env; set +a; restic init -r "$RESTIC_REPOSITORY_LOCAL"'
+sudo cp backup/devopsproject-backup.service backup/devopsproject-backup.timer /etc/systemd/system/
+sudo systemctl daemon-reload &amp;&amp; sudo systemctl enable --now devopsproject-backup.timer</code></pre>
+      <p>Draai daarna één keer <code>sudo ./backup/backup.sh</code> en controleer of er een snapshot is. Hoe je terugzet, staat in <code>docs/restore.md</code>.</p>
+
+      <h2>Bijwerken</h2>
+      <p>Wijzigingen maak ik op mijn eigen computer en push ik naar Git. Op de server haal ik ze op en pas ik ze toe. Terugdraaien kan met <code>git checkout</code> van een eerdere commit en dezelfde commando's.</p>
+      <pre><code>git pull
+docker compose up -d --build
+cd auth &amp;&amp; docker compose up -d</code></pre>
+      <p>Dat uitrollen doe ik bewust met de hand, omdat het eenvoudig en overzichtelijk blijft. Veel gaat wel vanzelf: certificaten aanvragen en verlengen, diensten vinden via labels, herstarten na een reboot, de nachtelijke back-up met bewaking, en een database starten vóór de dienst die hem nodig heeft.</p>
+
+      <h2>Beveiliging</h2>
+      <div class="table-wrap">
         <table>
-            <thead>
-                <tr>
-                    <th>Dienst</th>
-                    <th>Subdomein</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Informatiewebsite</td>
-                    <td>info.74.152.67.116.nip.io</td>
-                </tr>
-                <tr>
-                    <td>Nextcloud</td>
-                    <td>cloud.74.152.67.116.nip.io</td>
-                </tr>
-                <tr>
-                    <td>Jellyfin</td>
-                    <td>films.74.152.67.116.nip.io</td>
-                </tr>
-                <tr>
-                    <td>Kostenverdeler</td>
-                    <td>kosten.74.152.67.116.nip.io</td>
-                </tr>
-                <tr>
-                    <td>Uptime Kuma</td>
-                    <td>status.74.152.67.116.nip.io</td>
-                </tr>
-                <tr>
-                    <td>Authentik</td>
-                    <td>auth.74.152.67.116.nip.io</td>
-                </tr>
-                <tr>
-                    <td>Traefik-dashboard</td>
-                    <td>traefik.74.152.67.116.nip.io</td>
-                </tr>
-            </tbody>
+          <tbody>
+            <tr><td>Toegang</td><td>Elke dienst zit achter Authentik. Traefik controleert dat bij elk verzoek.</td></tr>
+            <tr><td>Netwerken</td><td>Databases staan op interne netwerken zonder gepubliceerde poorten.</td></tr>
+            <tr><td>Docker</td><td>Traefik bereikt Docker alleen via de socket-proxy, met enkel leesrechten op containers.</td></tr>
+            <tr><td>Containers</td><td>Mijn eigen app draait niet als root, met een alleen-lezen bestandssysteem en zonder extra rechten.</td></tr>
+            <tr><td>Geheimen</td><td>Wachtwoorden staan in <code>.env</code>-bestanden die niet in Git komen. In Git staat alleen <code>.env.example</code>.</td></tr>
+            <tr><td>Versies</td><td>Alle images hebben een vaste versie in plaats van <code>latest</code>.</td></tr>
+            <tr><td>Poorten</td><td>Alleen 80 en 443 staan voor iedereen open. SSH is beperkt en werkt met sleutels.</td></tr>
+          </tbody>
         </table>
+      </div>
 
-        <p class="muted">
-            De bereikbaarheid van de diensten hangt af van de juiste
-            DNS-resolutie, netwerkconfiguratie en certificaatinstellingen.
-        </p>
-    </section>
+      <h2>Aanpassen</h2>
+      <details>
+        <summary>Een dienst toevoegen</summary>
+        <p>Ik zet een blok in <code>compose.yaml</code> op het netwerk <code>proxy</code>, met labels voor de hostnaam, de poort en de login. Heeft de dienst een database, dan krijgt die een eigen intern netwerk. Het subdomein werkt meteen. Daarna maak ik een monitor in Uptime Kuma en zet ik zijn data in het back-upscript.</p>
+        <pre><code>labels:
+  - traefik.enable=true
+  - traefik.http.routers.naam.rule=Host(`naam.${DOMAIN}`)
+  - traefik.http.routers.naam.entrypoints=websecure
+  - traefik.http.routers.naam.middlewares=authentik@docker</code></pre>
+      </details>
+      <details>
+        <summary>Het domein wijzigen</summary>
+        <p>Ik pas <code>DOMAIN</code> aan in beide <code>.env</code>-bestanden en zet de DNS om. In Authentik verander ik de authentication URL en het cookiedomein van de provider, en <code>authentik_host_browser</code> van de outpost. In Nextcloud pas ik <code>trusted_domains</code> en <code>overwritehost</code> aan met <code>occ</code>. Traefik vraagt de nieuwe certificaten zelf aan.</p>
+      </details>
+      <details>
+        <summary>Een database vervangen of een back-up terugzetten</summary>
+        <p>De apps lezen hun databasegegevens uit omgevingsvariabelen, dus de app zelf blijft gelijk. Ik wissel de databasecontainer, start hem en laad de laatste dump met <code>pg_restore</code>. Voor een volledig herstel haal ik de snapshot op met restic, zet ik <code>.env</code> en de volumes terug, start ik alleen de databases, laad ik de dumps en start ik daarna alles. Nextcloud haal ik uit onderhoudsmodus, omdat de back-up in die toestand is gemaakt. De stappen staan in <code>docs/restore.md</code>.</p>
+      </details>
+    </div>
+  </main>
 
-    <!-- BACK-UPS -->
+  <footer>
+    <div class="wrap">
+      <p>Gebouwd met Docker Compose, Traefik, Authentik, Nextcloud, Jellyfin, Uptime Kuma, PostgreSQL, Redis, restic en FastAPI.</p>
+    </div>
+  </footer>
 
-    <section id="backup">
-        <h2>Back-upbeleid</h2>
+  <script>
+    (function () {
+      var host = "74.152.67.116";
+      var base = host.replace(/^info\./, "");
 
-        <p>
-            De back-ups worden iedere nacht om 03:00 uur uitgevoerd.
-            Restic versleutelt de gegevens en slaat gewijzigde gegevens
-            incrementeel op.
-        </p>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Type back-up</th>
-                    <th>Bewaartermijn</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Dagelijks</td>
-                    <td>7 versies</td>
-                </tr>
-                <tr>
-                    <td>Wekelijks</td>
-                    <td>4 versies</td>
-                </tr>
-                <tr>
-                    <td>Maandelijks</td>
-                    <td>6 versies</td>
-                </tr>
-            </tbody>
-        </table>
-
-        <p>
-            Een wekelijkse controle kijkt een deel van de opgeslagen
-            gegevens na. Uptime Kuma ontvangt meldingen over het
-            resultaat van de back-up.
-        </p>
-
-        <p>
-            De volledige herstelprocedure staat in
-            <code>docs/restore.md</code>.
-        </p>
-    </section>
-
-    <!-- BESTANDSSTRUCTUUR -->
-
-    <section id="structuur">
-        <h2>Bestandsstructuur</h2>
-
-        <p>
-            Het project is opgesplitst in verschillende mappen.
-            Hierdoor blijven de applicaties, configuraties,
-            back-ups en documentatie gescheiden.
-        </p>
-
-        <pre><code>DevOpsProject/
-├── README.md
-├── compose.yaml
-│
-├── apps/
-│   ├── info/
-│   │   └── index.html
-│   │
-│   └── kostenverdeler/
-│       ├── Dockerfile
-│       ├── app/
-│       │   ├── logic.py
-│       │   ├── main.py
-│       │   ├── static/
-│       │   └── templates/
-│       ├── requirements.txt
-│       └── tests/
-│
-├── auth/
-│   └── compose.yml
-│
-├── backup/
-│   ├── backup.env.example
-│   ├── backup.sh
-│   ├── devopsproject-backup.service
-│   └── devopsproject-backup.timer
-│
-├── docs/
-│   └── restore.md
-│
-├── media/
-│
-└── proxy/
-    └── letsencrypt/</code></pre>
-
-        <p>
-            De map <code>apps</code> bevat mijn eigen applicaties.
-            De map <code>auth</code> bevat de Authentik-configuratie.
-            In <code>backup</code> staan de back-upbestanden en in
-            <code>docs</code> staat de aanvullende documentatie.
-        </p>
-    </section>
-
-</main>
-
-<footer>
-    <p>DevOps Project - Self-hosted omgeving</p>
-</footer>
-
+      document.querySelectorAll("[data-sub]").forEach(function (el) {
+        var sub = el.getAttribute("data-sub");
+        el.setAttribute("href", "https://" + sub + "." + base);
+        if (el.hasAttribute("data-show")) {
+          el.textContent = sub + "." + base;
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
