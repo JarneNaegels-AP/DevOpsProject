@@ -1,85 +1,242 @@
 #!/usr/bin/env bash
-# Nachtelijke backup van DevOpsProject:
-# databasedumps + volumes -> restic (lokaal, en optioneel extern), versleuteld.
-set -euo pipefail
 
-ROOT="${ROOT:-/home/azureuser/DevOpsProject}"
+set -Eeuo pipefail
+umask 077
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONF="${CONF:-/etc/devopsproject-backup.env}"
-STAGE=/var/backups/devopsproject/dumps
-VOL=/var/lib/docker/volumes
+STAGE="/var/backups/devopsproject/dumps"
+
+NEXTCLOUD_MAINTENANCE=false
+
+log() {
+    echo "[$(date '+%F %T')] $*"
+}
+
+notify() {
+    local status="$1"
+    local message="$2"
+
+    if [[ -n "${PUSH_URL:-}" ]]; then
+        curl --fail --silent --show-error \
+            --max-time 15 \
+            -G "$PUSH_URL" \
+            --data-urlencode "status=$status" \
+            --data-urlencode "msg=$message" \
+            >/dev/null || log "Uptime Kuma melding mislukt"
+    fi
+}
+
+occ() {
+    docker exec -u www-data nextcloud php occ "$@"
+}
+
+cleanup() {
+    local rc=$?
+    trap - EXIT
+
+    if [[ "$NEXTCLOUD_MAINTENANCE" == true ]]; then
+        log "Nextcloud onderhoudsmodus uitschakelen"
+        if ! occ maintenance:mode --off; then
+            log "FOUT: Nextcloud kon niet uit onderhoudsmodus"
+            rc=1
+        fi
+    fi
+
+    rm -rf "$STAGE"
+
+    if [[ "$rc" -eq 0 ]]; then
+        log "BACKUP SUCCESVOL"
+        notify up "DevOpsProject backup succesvol" || true
+    else
+        log "BACKUP MISLUKT (exitcode $rc)"
+        notify down "DevOpsProject backup mislukt" || true
+    fi
+
+    exit "$rc"
+}
+
+dump_database() {
+    local name="$1"
+    shift
+
+    log "Database dump: $name"
+
+    "$@" > "$STAGE/$name.dump.tmp"
+
+    if [[ ! -s "$STAGE/$name.dump.tmp" ]]; then
+        log "FOUT: lege database dump: $name"
+        return 1
+    fi
+
+    mv "$STAGE/$name.dump.tmp" "$STAGE/$name.dump"
+}
+
+get_volume() {
+    local name="$1"
+    local path
+
+    path="$(docker volume inspect \
+        --format '{{ .Mountpoint }}' "$name")"
+
+    if [[ ! -d "$path" ]]; then
+        log "FOUT: volume ontbreekt: $name"
+        return 1
+    fi
+
+    printf '%s\n' "$path"
+}
+
+# --------------------------------------------------
+# Configuratie
+# --------------------------------------------------
+
+if [[ ! -f "$CONF" ]]; then
+    echo "Configuratie ontbreekt: $CONF"
+    exit 1
+fi
 
 set -a
-# shellcheck disable=SC1090
 source "$CONF"
 set +a
 
-log() { echo "[$(date '+%F %T')] $*"; }
+: "${RESTIC_PASSWORD:?RESTIC_PASSWORD ontbreekt}"
+: "${RESTIC_REPOSITORY_LOCAL:?RESTIC_REPOSITORY_LOCAL ontbreekt}"
 
-notify() {  # meldt aan Uptime Kuma (push-monitor) via het interne Docker-netwerk
-  [ -n "${PUSH_URL:-}" ] || return 0
-  docker exec traefik wget -qO- "${PUSH_URL}?status=$1&msg=$2" >/dev/null 2>&1 || true
+export RESTIC_PASSWORD
+
+for cmd in docker restic curl; do
+    command -v "$cmd" >/dev/null || {
+        log "FOUT: $cmd niet geïnstalleerd"
+        exit 1
+    }
+done
+
+cd "$ROOT"
+
+for file in .env auth/.env compose.yaml auth/compose.yml; do
+    [[ -f "$ROOT/$file" ]] || {
+        log "FOUT: bestand ontbreekt: $file"
+        exit 1
+    }
+done
+
+[[ -d "$ROOT/media" ]] || {
+    log "FOUT: Jellyfin media-map ontbreekt"
+    exit 1
 }
 
-occ() { docker exec -u www-data nextcloud php occ "$@"; }
-
-on_exit() {
-  rc=$?
-  occ maintenance:mode --off >/dev/null 2>&1 || true
-  if [ "$rc" -ne 0 ]; then
-    log "MISLUKT (exitcode $rc)"
-    notify down FAILED
-  fi
-}
-trap on_exit EXIT
+# --------------------------------------------------
+# Voorbereiding
+# --------------------------------------------------
 
 mkdir -p "$STAGE"
 chmod 700 "$STAGE"
+rm -f "$STAGE"/*
 
-dump() {  # dump <naam> <commando...>
-  local name="$1"; shift
-  log "dump $name"
-  "$@" > "$STAGE/$name.dump.tmp"
-  [ -s "$STAGE/$name.dump.tmp" ]          # een lege dump is een fout
-  mv "$STAGE/$name.dump.tmp" "$STAGE/$name.dump"
-}
+trap cleanup EXIT
 
-PGDUMP='pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc'
+log "BACKUP DEVOPSPROJECT START"
 
-log "Nextcloud in onderhoudsmodus"
-occ maintenance:mode --on >/dev/null
+# --------------------------------------------------
+# Nextcloud onderhoudsmodus
+# --------------------------------------------------
 
-dump nextcloud docker exec nextcloud-db sh -c "$PGDUMP"
-dump kosten    docker exec kosten-db sh -c "$PGDUMP"
-dump authentik docker compose -f "$ROOT/auth/compose.yml" exec -T postgresql sh -c "$PGDUMP"
+log "Nextcloud onderhoudsmodus inschakelen"
 
-PATHS=()
-for p in \
-  "$STAGE" \
-  "$VOL/devopsproject_nextcloud_data/_data" \
-  "$VOL/devopsproject_jellyfin_config/_data" \
-  "$VOL/devopsproject_uptime_kuma_data/_data" \
-  "$ROOT/auth/data" "$ROOT/auth/certs" "$ROOT/proxy/letsencrypt" \
-  "$ROOT/.env" "$ROOT/auth/.env"; do
-  if [ -e "$p" ]; then PATHS+=("$p"); else log "waarschuwing: $p bestaat niet"; fi
-done
+occ maintenance:mode --on
+NEXTCLOUD_MAINTENANCE=true
 
-REPOS=("$RESTIC_REPOSITORY_LOCAL")
-if [ -n "${RESTIC_REPOSITORY_REMOTE:-}" ]; then
-  REPOS+=("$RESTIC_REPOSITORY_REMOTE")
-else
-  log "waarschuwing: geen externe bestemming ingesteld, alleen lokale backup"
+# --------------------------------------------------
+# Database dumps
+# --------------------------------------------------
+
+dump_database nextcloud \
+    docker exec nextcloud-db sh -ec \
+    'exec pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc'
+
+dump_database kosten \
+    docker exec kosten-db sh -ec \
+    'exec pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc'
+
+dump_database authentik \
+    docker compose -f "$ROOT/auth/compose.yml" exec -T postgresql sh -ec \
+    'exec pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc'
+
+# --------------------------------------------------
+# Docker volumes
+# --------------------------------------------------
+
+log "Docker volumes verzamelen"
+
+VOLUMES=(
+    "$(get_volume devopsproject_nextcloud_data)"
+    "$(get_volume devopsproject_jellyfin_config)"
+    "$(get_volume devopsproject_uptime_kuma_data)"
+)
+
+# --------------------------------------------------
+# Backupinhoud
+# --------------------------------------------------
+
+PATHS=(
+    "$ROOT"
+    "$STAGE"
+    "${VOLUMES[@]}"
+)
+
+# De volledige repository wordt opgenomen, inclusief media.
+# Git-interne gegevens worden uitgesloten.
+
+# --------------------------------------------------
+# Restic repository
+# --------------------------------------------------
+
+REPO="$RESTIC_REPOSITORY_LOCAL"
+
+mkdir -p "$REPO"
+chmod 700 "$REPO"
+
+if [[ ! -f "$REPO/config" ]]; then
+    log "Nieuwe Restic repository initialiseren"
+    restic -r "$REPO" init
 fi
 
-for REPO in "${REPOS[@]}"; do
-  log "restic backup -> $REPO"
-  restic -r "$REPO" backup "${PATHS[@]}" --tag nightly --host devopsproject --exclude-caches
-  restic -r "$REPO" forget --tag nightly --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
-  if [ "$(date +%u)" = 7 ]; then
-    log "wekelijkse integriteitscontrole -> $REPO"
-    restic -r "$REPO" check --read-data-subset=5%
-  fi
-done
+# --------------------------------------------------
+# Back-up uitvoeren
+# --------------------------------------------------
 
-occ maintenance:mode --off >/dev/null
-log "Backup geslaagd"
-notify up OK
+log "Restic backup starten"
+
+restic -r "$REPO" backup \
+    "${PATHS[@]}" \
+    --exclude "$ROOT/.git" \
+    --tag nightly \
+    --host devopsproject \
+    --exclude-caches
+
+# --------------------------------------------------
+# Retentie
+# --------------------------------------------------
+
+log "Oude snapshots opruimen"
+
+restic -r "$REPO" forget \
+    --tag nightly \
+    --keep-daily 7 \
+    --keep-weekly 4 \
+    --keep-monthly 6 \
+    --prune
+
+# --------------------------------------------------
+# Wekelijkse integriteitscontrole
+# --------------------------------------------------
+
+if [[ "$(date +%u)" -eq 7 ]]; then
+    log "Restic integriteitscontrole"
+
+    restic -r "$REPO" check --read-data-subset=5%
+fi
+
+log "BACKUP VOLTOOID"
+
