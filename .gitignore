@@ -1,4 +1,4 @@
-proxy/letsencrypt
+proxy/letsencrypt/
 .env
 *.env
 !.env.example
@@ -11,4 +11,5 @@ auth/media/
 auth/certs/
 auth/custom-templates/
 media/
-*/__pycache__/
+__pycache__/
+*.py[cod]
