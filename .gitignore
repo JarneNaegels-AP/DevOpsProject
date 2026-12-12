@@ -11,3 +11,4 @@ auth/media/
 auth/certs/
 auth/custom-templates/
 media/
+*/__pycache__/
