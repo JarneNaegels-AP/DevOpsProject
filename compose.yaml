@@ -129,7 +129,7 @@ services:
     networks: [proxy]
     labels:
       - traefik.enable=true
-      - traefik.http.routers.info.rule=Host(`www.${DOMAIN}`)
+      - traefik.http.routers.info.rule=Host(`info.${DOMAIN}`)
       - traefik.http.routers.info.entrypoints=websecure
       - traefik.http.routers.info.middlewares=authentik@docker
   jellyfin:
