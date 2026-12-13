@@ -160,6 +160,13 @@ services:
       - traefik.http.routers.status.entrypoints=websecure
       - traefik.http.routers.status.middlewares=authentik@docker
       - traefik.http.services.status.loadbalancer.server.port=3001
+      - traefik.http.routers.kuma-push.rule=Host(`status.${DOMAIN}`) && PathPrefix(`/api/push/`)
+      - traefik.http.routers.kuma-push.entrypoints=websecure
+      - traefik.http.routers.kuma-push.priority=100
+      - traefik.http.routers.kuma-push.tls=true
+      - traefik.http.routers.kuma-push.service=status
+
+
   kosten-db:
     image: postgres:17-alpine
     container_name: kosten-db

@@ -13,23 +13,57 @@ log() {
     echo "[$(date '+%F %T')] $*"
 }
 
+# --------------------------------------------------
+# Uptime Kuma notificatie
+# --------------------------------------------------
+
 notify() {
     local status="$1"
     local message="$2"
+    local response
+    local http_code
 
-    if [[ -n "${PUSH_URL:-}" ]]; then
-        curl --fail --silent --show-error \
-            --max-time 15 \
-            -G "$PUSH_URL" \
-            --data-urlencode "status=$status" \
-            --data-urlencode "msg=$message" \
-            >/dev/null || log "Uptime Kuma melding mislukt"
+    if [[ -z "${PUSH_URL:-}" ]]; then
+        log "FOUT: PUSH_URL ontbreekt"
+        return 1
+    fi
+
+    log "Uptime Kuma heartbeat versturen: $status"
+
+    if response=$(curl --silent --show-error \
+        --max-time 15 \
+        --get \
+        --data-urlencode "status=$status" \
+        --data-urlencode "msg=$message" \
+        --write-out "\nHTTP_STATUS:%{http_code}" \
+        "$PUSH_URL"); then
+
+        http_code="${response##*HTTP_STATUS:}"
+
+        if [[ "$http_code" =~ ^2[0-9][0-9]$ ]]; then
+            log "Uptime Kuma heartbeat succesvol (HTTP $http_code)"
+            return 0
+        fi
+
+        log "FOUT: Uptime Kuma antwoordde met HTTP $http_code"
+        return 1
+    else
+        log "FOUT: Uptime Kuma heartbeat kon niet worden verzonden"
+        return 1
     fi
 }
+
+# --------------------------------------------------
+# Nextcloud OCC
+# --------------------------------------------------
 
 occ() {
     docker exec -u www-data nextcloud php occ "$@"
 }
+
+# --------------------------------------------------
+# Cleanup
+# --------------------------------------------------
 
 cleanup() {
     local rc=$?
@@ -37,6 +71,7 @@ cleanup() {
 
     if [[ "$NEXTCLOUD_MAINTENANCE" == true ]]; then
         log "Nextcloud onderhoudsmodus uitschakelen"
+
         if ! occ maintenance:mode --off; then
             log "FOUT: Nextcloud kon niet uit onderhoudsmodus"
             rc=1
@@ -56,6 +91,10 @@ cleanup() {
     exit "$rc"
 }
 
+# --------------------------------------------------
+# Database dump
+# --------------------------------------------------
+
 dump_database() {
     local name="$1"
     shift
@@ -71,6 +110,10 @@ dump_database() {
 
     mv "$STAGE/$name.dump.tmp" "$STAGE/$name.dump"
 }
+
+# --------------------------------------------------
+# Docker volumes
+# --------------------------------------------------
 
 get_volume() {
     local name="$1"
@@ -164,7 +207,7 @@ dump_database authentik \
     'exec pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc'
 
 # --------------------------------------------------
-# Docker volumes
+# Docker volumes verzamelen
 # --------------------------------------------------
 
 log "Docker volumes verzamelen"
@@ -185,9 +228,6 @@ PATHS=(
     "${VOLUMES[@]}"
 )
 
-# De volledige repository wordt opgenomen, inclusief media.
-# Git-interne gegevens worden uitgesloten.
-
 # --------------------------------------------------
 # Restic repository
 # --------------------------------------------------
@@ -203,7 +243,7 @@ if [[ ! -f "$REPO/config" ]]; then
 fi
 
 # --------------------------------------------------
-# Back-up uitvoeren
+# Backup uitvoeren
 # --------------------------------------------------
 
 log "Restic backup starten"
@@ -234,7 +274,6 @@ restic -r "$REPO" forget \
 
 if [[ "$(date +%u)" -eq 7 ]]; then
     log "Restic integriteitscontrole"
-
     restic -r "$REPO" check --read-data-subset=5%
 fi
 
