@@ -13,3 +13,4 @@ auth/custom-templates/
 media/
 __pycache__/
 *.py[cod]
+Logins.txt
