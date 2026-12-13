@@ -1,7 +1,7 @@
 services:
   postgresql:
     env_file:
-    - .env
+      - .env
     environment:
       POSTGRES_DB: ${PG_DB:-authentik}
       POSTGRES_PASSWORD: ${PG_PASS:?database password required}
@@ -24,7 +24,7 @@ services:
       postgresql:
         condition: service_healthy
     env_file:
-    - .env
+      - .env
     environment:
       AUTHENTIK_POSTGRESQL__HOST: postgresql
       AUTHENTIK_POSTGRESQL__NAME: ${PG_DB:-authentik}
@@ -54,7 +54,7 @@ services:
       postgresql:
         condition: service_healthy
     env_file:
-    - .env
+      - .env
     environment:
       AUTHENTIK_POSTGRESQL__HOST: postgresql
       AUTHENTIK_POSTGRESQL__NAME: ${PG_DB:-authentik}
